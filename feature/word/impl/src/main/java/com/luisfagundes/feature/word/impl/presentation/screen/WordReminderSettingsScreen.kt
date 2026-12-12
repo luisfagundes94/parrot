@@ -153,6 +153,7 @@ private fun WordReminderSettingsContent(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
         ReminderFrequencySelector(
+            onSelect = {},
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(
