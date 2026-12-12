@@ -1,5 +1,6 @@
 package com.luisfagundes.parrot.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -60,7 +61,9 @@ internal fun AppNavigation(
         NavDisplay(
             entries = entries,
             onBack = navigator::goBack,
-            modifier = Modifier.padding(padding),
+            modifier = Modifier
+                .padding(padding)
+                .consumeWindowInsets(padding),
         )
     }
 }
