@@ -22,7 +22,10 @@ internal object WordNavModule {
         entry<WordDetailNavKey> { key ->
             WordDetailScreen(
                 word = key.word,
-                onNavigateBack = navigator::goBack
+                onNavigateBack = navigator::goBack,
+                onNavigateToReminderSettings = { word, description ->
+                    navigator.navigate(WordReminderSettingsKey(word, description))
+                }
             )
         }
         entry<WordReminderSettingsKey> { key ->

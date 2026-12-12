@@ -42,6 +42,7 @@ import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordDetailViewM
 internal fun WordDetailScreen(
     word: String,
     onNavigateBack: () -> Unit,
+    onNavigateToReminderSettings: (word: String, description: String) -> Unit,
     viewModel: WordDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,6 +54,8 @@ internal fun WordDetailScreen(
     CollectUiEffects(viewModel.uiEffect) { effect ->
         when (effect) {
             is WordDetailEffect.NavigateBack -> onNavigateBack()
+            is WordDetailEffect.NavigateToReminderSettings ->
+                onNavigateToReminderSettings(effect.word, effect.description)
         }
     }
 
@@ -78,17 +81,25 @@ private fun WordDetailScreen(
         )
         when (state) {
             is WordDetailState.Loading -> WordDetailLoading(
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             )
+
             is WordDetailState.Error -> WordDetailError(
                 message = state.message,
                 onRetryClick = { sendEvent(WordDetailEvent.OnLoad(word)) },
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             )
+
             is WordDetailState.Content -> WordDetailContent(
                 state = state,
                 sendEvent = sendEvent,
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             )
         }
     }
@@ -109,7 +120,10 @@ private fun WordDetailError(
 ) {
     Column(
         modifier = modifier.padding(MaterialTheme.spacing.default),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.default, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(
+            MaterialTheme.spacing.default,
+            Alignment.CenterVertically
+        ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -155,7 +169,17 @@ private fun WordDetailContent(
             }
         }
         Button(
-            onClick = { sendEvent(WordDetailEvent.OnSetReminderClick) },
+            onClick = {
+                state.meanings.firstOrNull()?.let { meaning ->
+                    sendEvent(
+                        WordDetailEvent.OnSetReminderClick(
+                            word = state.word,
+                            meaning = meaning.definition
+                        )
+                    )
+                }
+            },
+            enabled = state.meanings.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(MaterialTheme.spacing.default)

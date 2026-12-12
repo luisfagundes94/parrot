@@ -196,18 +196,27 @@ internal class WordDetailViewModelTest {
     }
 
     @Test
-    fun `OnSetReminderClick navigates back`() = runTestWithEffect(WordDetailEvent.OnSetReminderClick)
+    fun `OnSetReminderClick navigates to reminder settings`() = runTestWithEffect(
+        event = WordDetailEvent.OnSetReminderClick("serendipity", "First definition."),
+        expected = WordDetailEffect.NavigateToReminderSettings("serendipity", "First definition.")
+    )
 
     @Test
-    fun `OnBackClick navigates back`() = runTestWithEffect(WordDetailEvent.OnBackClick)
+    fun `OnBackClick navigates back`() = runTestWithEffect(
+        event = WordDetailEvent.OnBackClick,
+        expected = WordDetailEffect.NavigateBack
+    )
 
-    private fun runTestWithEffect(event: WordDetailEvent) = kotlinx.coroutines.test.runTest {
+    private fun runTestWithEffect(
+        event: WordDetailEvent,
+        expected: WordDetailEffect
+    ) = kotlinx.coroutines.test.runTest {
         viewModel.uiEffect.test {
             // When
             viewModel.dispatchEvent(event)
 
             // Then
-            assertEquals(WordDetailEffect.NavigateBack, awaitItem())
+            assertEquals(expected, awaitItem())
         }
     }
 
