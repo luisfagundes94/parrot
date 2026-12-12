@@ -4,9 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.tools.ResourceProvider
 import com.luisfagundes.core.dictionary.domain.model.Meaning
+import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
+import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import com.luisfagundes.feature.word.impl.R
 import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
@@ -16,11 +18,13 @@ import com.luisfagundes.feature.word.impl.presentation.state.WordDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 internal class WordDetailViewModel @Inject constructor(
     private val repository: DictionaryRepository,
+    private val savedWordRepository: SavedWordRepository,
     private val wordSpeaker: WordSpeaker,
     private val resourceProvider: ResourceProvider
 ) : ViewModel<WordDetailState, WordDetailEvent, WordDetailEffect>(
@@ -28,6 +32,7 @@ internal class WordDetailViewModel @Inject constructor(
 ) {
     private var requestedWord: String? = null
     private var loadJob: Job? = null
+    private var bookmarkJob: Job? = null
     private var playbackJob: Job? = null
 
     override fun dispatchEvent(event: WordDetailEvent) {
@@ -51,6 +56,7 @@ internal class WordDetailViewModel @Inject constructor(
 
         playbackJob?.cancel()
         loadJob?.cancel()
+        bookmarkJob?.cancel()
         setState { WordDetailState.Loading }
         loadJob = viewModelScope.launch {
             repository.search(word)
@@ -58,7 +64,9 @@ internal class WordDetailViewModel @Inject constructor(
                     if (entries.isEmpty()) {
                         setState { WordDetailState.Error(notFoundMessage(word)) }
                     } else {
-                        setState { entries.toContent() }
+                        val content = entries.toContent()
+                        setState { content }
+                        observeBookmark(content.word)
                     }
                 }
                 .onFailure { error ->
@@ -80,9 +88,29 @@ internal class WordDetailViewModel @Inject constructor(
     private fun notFoundMessage(word: String) =
         resourceProvider.getString(R.string.no_definition_found, word)
 
-    // Not persisted yet: :feature:saved has no data layer, so the flag only lives in state.
+    // The saved collection is the source of truth: the flag follows it, including removals made
+    // from the saved screen.
+    private fun observeBookmark(word: String) {
+        bookmarkJob?.cancel()
+        bookmarkJob = viewModelScope.launch {
+            savedWordRepository.observeIsSaved(word)
+                .catch { /* The word stays readable; the bookmark just keeps its last known value. */ }
+                .collect { isSaved ->
+                    setStateOf<WordDetailState.Content> { it.copy(isBookmarked = isSaved) }
+                }
+        }
+    }
+
     private fun toggleBookmark() {
-        setStateOf<WordDetailState.Content> { it.copy(isBookmarked = !it.isBookmarked) }
+        val content = getCurrentState() as? WordDetailState.Content ?: return
+        viewModelScope.launch {
+            // A failed write leaves the collection untouched, so the observed flag stays truthful.
+            if (content.isBookmarked) {
+                savedWordRepository.remove(content.word)
+            } else {
+                savedWordRepository.save(content.toSavedWord())
+            }
+        }
     }
 
     private fun togglePlayback() {
@@ -104,6 +132,15 @@ internal class WordDetailViewModel @Inject constructor(
 
     private fun navigateBack() {
         sendEffect { WordDetailEffect.NavigateBack }
+    }
+
+    private fun WordDetailState.Content.toSavedWord(): SavedWord {
+        val meaning = meanings.firstOrNull()
+        return SavedWord(
+            word = word,
+            partOfSpeech = meaning?.partOfSpeech.orEmpty(),
+            definition = meaning?.definition.orEmpty(),
+        )
     }
 
     private fun List<WordEntry>.toContent() = WordDetailState.Content(

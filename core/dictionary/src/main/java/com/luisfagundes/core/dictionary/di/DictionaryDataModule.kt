@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.room.Room
 import com.luisfagundes.core.dictionary.data.local.DictionaryDao
 import com.luisfagundes.core.dictionary.data.local.DictionaryDatabase
+import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.remote.DictionaryApi
 import com.luisfagundes.core.dictionary.data.repository.DictionaryRepositoryImpl
+import com.luisfagundes.core.dictionary.data.repository.SavedWordRepositoryImpl
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
+import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -26,6 +29,9 @@ internal abstract class DictionaryDataBindsModule {
 
     @Binds
     abstract fun bindDictionaryRepository(impl: DictionaryRepositoryImpl): DictionaryRepository
+
+    @Binds
+    abstract fun bindSavedWordRepository(impl: SavedWordRepositoryImpl): SavedWordRepository
 }
 
 @Module
@@ -39,10 +45,15 @@ internal object DictionaryDataProvidesModule {
     @Provides
     @Singleton
     fun provideDictionaryDatabase(@ApplicationContext context: Context): DictionaryDatabase =
-        Room.databaseBuilder(context, DictionaryDatabase::class.java, DictionaryDatabase.NAME).build()
+        Room.databaseBuilder(context, DictionaryDatabase::class.java, DictionaryDatabase.NAME)
+            .addMigrations(DictionaryDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideDictionaryDao(database: DictionaryDatabase): DictionaryDao = database.dictionaryDao()
+
+    @Provides
+    fun provideSavedWordDao(database: DictionaryDatabase): SavedWordDao = database.savedWordDao()
 
     @Provides
     @Singleton

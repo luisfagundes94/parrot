@@ -3,6 +3,7 @@ package com.luisfagundes.feature.word.impl.presentation.viewmodel
 import app.cash.turbine.test
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
+import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
@@ -11,6 +12,7 @@ import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi
 import com.luisfagundes.feature.word.impl.presentation.state.WordDetailState
 import com.luisfagundes.feature.word.impl.tools.FakeDictionaryRepository
 import com.luisfagundes.feature.word.impl.tools.FakeResourceProvider
+import com.luisfagundes.feature.word.impl.tools.FakeSavedWordRepository
 import com.luisfagundes.feature.word.impl.tools.FakeWordSpeaker
 import com.luisfagundes.feature.word.impl.tools.MainDispatcherExtension
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -27,8 +29,14 @@ internal class WordDetailViewModelTest {
     val mainDispatcher = MainDispatcherExtension()
 
     private val repository = FakeDictionaryRepository()
+    private val savedWordRepository = FakeSavedWordRepository()
     private val wordSpeaker = FakeWordSpeaker()
-    private val viewModel = WordDetailViewModel(repository, wordSpeaker, FakeResourceProvider())
+    private val viewModel = WordDetailViewModel(
+        repository,
+        savedWordRepository,
+        wordSpeaker,
+        FakeResourceProvider()
+    )
 
     @Test
     fun `starts in loading state`() {
@@ -138,6 +146,74 @@ internal class WordDetailViewModelTest {
         // Then
         assertTrue(afterFirstClick)
         assertFalse(afterSecondClick)
+    }
+
+    @Test
+    fun `OnLoad marks a previously saved word as bookmarked`() {
+        // Given
+        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+
+        // When
+        loadWord()
+
+        // Then
+        assertTrue((viewModel.uiState.value as WordDetailState.Content).isBookmarked)
+    }
+
+    @Test
+    fun `OnBookmarkClick saves the first meaning and removes it on the second click`() {
+        // Given
+        loadWord()
+
+        // When
+        viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
+
+        // Then
+        assertEquals(
+            listOf(SavedWord("serendipity", "noun", "First definition.")),
+            savedWordRepository.words.value
+        )
+
+        // When
+        viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
+
+        // Then
+        assertTrue(savedWordRepository.words.value.isEmpty())
+    }
+
+    @Test
+    fun `bookmark follows removals made elsewhere`() {
+        // Given a saved word that is then deleted from the saved screen
+        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+        loadWord()
+
+        // When
+        savedWordRepository.words.value = emptyList()
+
+        // Then
+        assertFalse((viewModel.uiState.value as WordDetailState.Content).isBookmarked)
+    }
+
+    @Test
+    fun `OnBookmarkClick keeps the bookmark unchanged when saving fails`() {
+        // Given
+        loadWord()
+        savedWordRepository.failure = IllegalStateException("disk full")
+
+        // When
+        viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
+
+        // Then
+        assertFalse((viewModel.uiState.value as WordDetailState.Content).isBookmarked)
+    }
+
+    @Test
+    fun `OnBookmarkClick before the word is loaded does nothing`() {
+        // When
+        viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
+
+        // Then
+        assertTrue(savedWordRepository.words.value.isEmpty())
     }
 
     @Test
