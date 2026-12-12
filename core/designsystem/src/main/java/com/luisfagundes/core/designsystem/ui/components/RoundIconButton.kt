@@ -15,10 +15,11 @@ fun RoundIconButton(
     onClick: () -> Unit,
     imageVector: ImageVector,
     contentDescription: String,
+    modifier: Modifier = Modifier
 ) {
     FilledTonalIconButton(
         onClick = onClick,
-        modifier = Modifier.size(48.dp),
+        modifier = modifier.size(48.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             contentColor = MaterialTheme.colorScheme.onSurface
