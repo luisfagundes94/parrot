@@ -1,7 +1,11 @@
 package com.luisfagundes.feature.word.impl.presentation.event
 
 import com.luisfagundes.core.common.presentation.arch.event.UiEvent
+import com.luisfagundes.feature.word.impl.domain.speech.ReminderFrequency
+import java.time.LocalTime
 
 internal sealed interface WordReminderSettingsEvent : UiEvent {
-    data object OnRetrySettingReminder : WordReminderSettingsEvent
+    data object OnRetrySavingReminder : WordReminderSettingsEvent
+    data class OnFrequencySelected(val frequency: ReminderFrequency) : WordReminderSettingsEvent
+    data class OnTimeSelected(val time: LocalTime) : WordReminderSettingsEvent
 }

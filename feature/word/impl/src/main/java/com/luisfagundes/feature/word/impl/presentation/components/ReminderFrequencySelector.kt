@@ -8,10 +8,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -23,21 +19,23 @@ import com.luisfagundes.feature.word.impl.presentation.tools.toLabel
 
 @Composable
 internal fun ReminderFrequencySelector(
+    selectedFrequency: ReminderFrequency?,
     onSelect: (ReminderFrequency) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
-    val options = ReminderFrequency.entries.map { it.toLabel(LocalContext.current) }
-
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, label ->
+        ReminderFrequency.entries.forEach { option ->
             SegmentedButton(
-                selected = index == selectedIndex,
-                onClick = { selectedIndex = index; onSelect(ReminderFrequency.entries[index]) },
+                selected = selectedFrequency == option,
+                onClick = { onSelect(option) },
                 shape = RoundedCornerShape(MaterialTheme.spacing.default),
-                icon = {},
                 border = BorderStroke(0.dp, Color.Transparent),
-                label = { Text(label, fontWeight = FontWeight.SemiBold) }
+                label = {
+                    Text(
+                        text = option.toLabel(LocalContext.current),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             )
         }
     }

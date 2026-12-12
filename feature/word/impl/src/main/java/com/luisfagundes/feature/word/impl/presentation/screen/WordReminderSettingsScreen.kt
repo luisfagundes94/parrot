@@ -90,7 +90,8 @@ internal fun WordReminderSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MaterialTheme.spacing.default),
-                uiState = uiState
+                uiState = uiState,
+                sendEvent = sendEvent
             )
         }
     }
@@ -121,7 +122,7 @@ private fun WordReminderSettingsErrorContent(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
         Button(
-            onClick = { sendEvent(WordReminderSettingsEvent.OnRetrySettingReminder) }
+            onClick = { sendEvent(WordReminderSettingsEvent.OnRetrySavingReminder) }
         ) {
             Text(
                 text = stringResource(R.string.try_again)
@@ -133,7 +134,8 @@ private fun WordReminderSettingsErrorContent(
 @Composable
 private fun WordReminderSettingsContent(
     modifier: Modifier,
-    uiState: WordReminderSettingsState.Content
+    uiState: WordReminderSettingsState.Content,
+    sendEvent: (WordReminderSettingsEvent) -> Unit
 ) {
     Column(
         modifier = modifier
@@ -153,13 +155,16 @@ private fun WordReminderSettingsContent(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
         ReminderFrequencySelector(
-            onSelect = {},
+            selectedFrequency = uiState.selectedFrequency,
+            onSelect = { sendEvent(WordReminderSettingsEvent.OnFrequencySelected(it)) },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
         ReminderTimeCard(
+            selectedTime = uiState.selectedTime,
+            onTimeSelected = { sendEvent(WordReminderSettingsEvent.OnTimeSelected(it)) },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(
