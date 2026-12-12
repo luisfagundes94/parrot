@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
+import com.luisfagundes.core.designsystem.ui.components.RoundIconButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.word.impl.R
@@ -67,14 +68,11 @@ internal fun WordReminderSettingsScreen(
     Column {
         TopAppBar(
             navigationIcon = {
-                IconButton(
+                RoundIconButton(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.go_back),
                     onClick = { sendEvent(WordReminderSettingsEvent.OnBackClick) }
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.go_back)
-                    )
-                }
+                )
             },
             title = {
                 Text(
