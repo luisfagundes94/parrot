@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
+import com.luisfagundes.core.designsystem.ui.components.ParrotTopAppBar
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
@@ -74,6 +75,16 @@ private fun SavedWordScreen(
     sendEvent: (SavedWordEvent) -> Unit,
 ) {
     Scaffold(
+        topBar = {
+            ParrotTopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.saved_title),
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                }
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
