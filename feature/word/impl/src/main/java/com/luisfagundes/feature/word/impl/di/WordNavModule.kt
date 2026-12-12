@@ -34,7 +34,8 @@ internal object WordNavModule {
                     creationCallback = { factory -> factory.create(key) }
                 )
             WordReminderSettingsScreen(
-                viewModel = viewModel
+                viewModel = viewModel,
+                onNavigateBack = navigator::goBack
             )
         }
     }

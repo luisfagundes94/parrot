@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
@@ -34,15 +35,23 @@ import com.luisfagundes.feature.word.impl.presentation.components.NextReminderCa
 import com.luisfagundes.feature.word.impl.presentation.components.ReminderFrequencySelector
 import com.luisfagundes.feature.word.impl.presentation.components.ReminderTimeCard
 import com.luisfagundes.feature.word.impl.presentation.components.ReminderWordCard
+import com.luisfagundes.feature.word.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordReminderSettingsEvent
 import com.luisfagundes.feature.word.impl.presentation.state.WordReminderSettingsState
 import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordReminderSettingsViewModel
 
 @Composable
 internal fun WordReminderSettingsScreen(
-    viewModel: WordReminderSettingsViewModel
+    viewModel: WordReminderSettingsViewModel,
+    onNavigateBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    CollectUiEffects(viewModel.uiEffect) { effect ->
+        when (effect) {
+            is WordReminderSettingsEffect.NavigateBack -> onNavigateBack()
+        }
+    }
 
     WordReminderSettingsScreen(
         uiState = uiState,
@@ -59,11 +68,11 @@ internal fun WordReminderSettingsScreen(
         TopAppBar(
             navigationIcon = {
                 IconButton(
-                    onClick = {}
+                    onClick = { sendEvent(WordReminderSettingsEvent.OnBackClick) }
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null
+                        contentDescription = stringResource(R.string.go_back)
                     )
                 }
             },
