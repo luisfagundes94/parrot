@@ -8,7 +8,9 @@ plugins {
 android {
     namespace = "com.luisfagundes.parrot"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -30,6 +32,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -54,9 +57,13 @@ dependencies {
     implementation(project(":feature:saved:api"))
     implementation(project(":feature:saved:impl"))
 
+    // Desugaring
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlinx.metadata.jvm)
 
     // Navigation
     implementation(libs.androidx.navigation3.ui)
