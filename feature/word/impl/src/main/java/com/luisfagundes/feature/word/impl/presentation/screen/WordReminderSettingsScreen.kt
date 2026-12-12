@@ -78,7 +78,8 @@ internal fun WordReminderSettingsScreen(
                 Text(
                     text = stringResource(R.string.word_reminder_settings),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = MaterialTheme.spacing.verySmall)
                 )
             }
         )
