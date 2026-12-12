@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,7 @@ import com.luisfagundes.feature.saved.impl.presentation.effect.SavedWordEffect
 import com.luisfagundes.feature.saved.impl.presentation.event.SavedWordEvent
 import com.luisfagundes.feature.saved.impl.presentation.state.SavedWordState
 import com.luisfagundes.feature.saved.impl.presentation.viewmodel.SavedWordViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun SavedWordScreen(
@@ -44,6 +46,7 @@ internal fun SavedWordScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.dispatchEvent(SavedWordEvent.OnLoad)
@@ -52,7 +55,9 @@ internal fun SavedWordScreen(
     CollectUiEffects(viewModel.uiEffect) { effect ->
         when (effect) {
             is SavedWordEffect.NavigateToWordDetail -> onNavigateToWordDetail(effect.word)
-            is SavedWordEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message)
+            is SavedWordEffect.ShowMessage -> coroutineScope.launch {
+                snackbarHostState.showSnackbar(effect.message)
+            }
         }
     }
 
