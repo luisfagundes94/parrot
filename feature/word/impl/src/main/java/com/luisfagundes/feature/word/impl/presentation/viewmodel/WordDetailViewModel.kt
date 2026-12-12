@@ -35,8 +35,12 @@ internal class WordDetailViewModel @Inject constructor(
             is WordDetailEvent.OnLoad -> load(event.word)
             is WordDetailEvent.OnBookmarkClick -> toggleBookmark()
             is WordDetailEvent.OnPlayAudioClick -> togglePlayback()
-            is WordDetailEvent.OnSetReminderClick,
-            is WordDetailEvent.OnBackClick -> sendEffect { WordDetailEffect.NavigateBack }
+            is WordDetailEvent.OnSetReminderClick -> sendEffect {
+                WordDetailEffect.NavigateToReminderSettings(event.word, event.meaning)
+            }
+            is WordDetailEvent.OnBackClick -> sendEffect {
+                WordDetailEffect.NavigateBack
+            }
         }
     }
 
@@ -96,6 +100,10 @@ internal class WordDetailViewModel @Inject constructor(
                 setStateOf<WordDetailState.Content> { it.copy(isPlayingAudio = false) }
             }
         }
+    }
+
+    private fun navigateBack() {
+        sendEffect { WordDetailEffect.NavigateBack }
     }
 
     private fun List<WordEntry>.toContent() = WordDetailState.Content(

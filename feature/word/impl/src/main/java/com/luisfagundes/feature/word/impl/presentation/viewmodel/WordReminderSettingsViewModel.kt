@@ -23,6 +23,9 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
 ) {
     override fun dispatchEvent(event: WordReminderSettingsEvent) {
         when (event) {
+            is WordReminderSettingsEvent.OnBackClick -> sendEffect {
+                WordReminderSettingsEffect.NavigateBack
+            }
             is WordReminderSettingsEvent.OnRetrySavingReminder -> retrySavingReminder()
             is WordReminderSettingsEvent.OnFrequencySelected -> updateSelectedFrequency(event.frequency)
             is WordReminderSettingsEvent.OnTimeSelected -> updateSelectedTime(event.time)
