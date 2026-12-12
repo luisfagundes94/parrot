@@ -18,9 +18,11 @@
     <string name="weekly">Weekly</string>
     <string name="monthly">Monthly</string>
     <string name="time">Time</string>
-    <string name="nine_am">9:00 AM</string>
     <string name="next_reminder">Next reminder</string>
     <string name="next_reminder_daily_description">Every day. Best while you are still learning a word.</string>
     <string name="set_reminder">Save reminder</string>
     <string name="save_reminder">Save reminder</string>
+    <string name="select_time">Select time</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">ok</string>
 </resources>
