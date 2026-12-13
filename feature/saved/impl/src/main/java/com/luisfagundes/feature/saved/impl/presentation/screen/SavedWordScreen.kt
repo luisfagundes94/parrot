@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -90,7 +91,9 @@ private fun SavedWordScreen(
                 title = {
                     Column {
                         Text(
-                            text = stringResource(R.string.saved_title)
+                            text = stringResource(R.string.saved_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
                         )
                         if (state is SavedWordState.Content) {
                             Text(
@@ -110,7 +113,8 @@ private fun SavedWordScreen(
                             )
                         }
                     }
-                }
+                },
+                modifier = Modifier.padding(vertical = MaterialTheme.spacing.small)
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -133,7 +137,7 @@ private fun SavedWordScreen(
                     words = state.words,
                     onWordClick = { sendEvent(SavedWordEvent.OnWordClick(it)) },
                     onDeleteWord = { sendEvent(SavedWordEvent.OnDeleteWord(it)) },
-                    modifier = contentModifier.padding(top = MaterialTheme.spacing.default)
+                    modifier = Modifier.padding(padding)
                 )
             }
         }
