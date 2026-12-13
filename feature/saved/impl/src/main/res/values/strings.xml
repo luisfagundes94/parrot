@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="saved_title">Saved</string>
+    <string name="saved_title">Saved words</string>
     <string name="no_saved_words">No saved words yet</string>
     <string name="no_saved_words_hint">Bookmark a word to find it here later.</string>
     <string name="delete_word">Delete word</string>
     <string name="could_not_delete_word">Could not delete \"%1$s\"</string>
     <string name="something_went_wrong">Something went wrong, you can try again later</string>
     <string name="try_again">Try Again</string>
+    <string name="words">%1$d words</string>
 </resources>

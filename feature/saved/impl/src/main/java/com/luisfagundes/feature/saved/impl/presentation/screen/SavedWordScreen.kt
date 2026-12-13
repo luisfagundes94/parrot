@@ -3,8 +3,10 @@ package com.luisfagundes.feature.saved.impl.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -78,10 +80,19 @@ private fun SavedWordScreen(
         topBar = {
             ParrotTopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(R.string.saved_title),
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.saved_title),
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                        if (state is SavedWordState.Content) {
+                            Text(
+                                text = stringResource(R.string.words, state.words.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             )
         },
@@ -105,7 +116,7 @@ private fun SavedWordScreen(
                     words = state.words,
                     onWordClick = { sendEvent(SavedWordEvent.OnWordClick(it)) },
                     onDeleteWord = { sendEvent(SavedWordEvent.OnDeleteWord(it)) },
-                    modifier = contentModifier
+                    modifier = contentModifier.padding(top = MaterialTheme.spacing.default)
                 )
             }
         }
