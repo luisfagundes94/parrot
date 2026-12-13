@@ -111,6 +111,36 @@ internal class SavedWordViewModelTest {
     }
 
     @Test
+    fun `OnDeleteAllWords empties the list`() {
+        // Given
+        repository.words.value = listOf(serendipity, resilient)
+        viewModel.dispatchEvent(SavedWordEvent.OnLoad)
+
+        // When
+        viewModel.dispatchEvent(SavedWordEvent.OnDeleteAllWords)
+
+        // Then
+        assertEquals(SavedWordState.Content(emptyList()), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `OnDeleteAllWords reports a message when deleting fails`() = runTest {
+        // Given
+        repository.words.value = listOf(serendipity)
+        viewModel.dispatchEvent(SavedWordEvent.OnLoad)
+        repository.failure = IllegalStateException("disk full")
+
+        viewModel.uiEffect.test {
+            // When
+            viewModel.dispatchEvent(SavedWordEvent.OnDeleteAllWords)
+
+            // Then
+            assertInstanceOf(SavedWordEffect.ShowMessage::class.java, awaitItem())
+        }
+        assertEquals(SavedWordState.Content(listOf(serendipity)), viewModel.uiState.value)
+    }
+
+    @Test
     fun `OnWordClick navigates to the word detail`() = runTest {
         viewModel.uiEffect.test {
             // When

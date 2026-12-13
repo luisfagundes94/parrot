@@ -23,6 +23,12 @@ internal class FakeSavedWordRepository : SavedWordRepository {
         return Result.success(Unit)
     }
 
+    override suspend fun removeAll(): Result<Unit> {
+        failure?.let { return Result.failure(it) }
+        words.value = emptyList()
+        return Result.success(Unit)
+    }
+
     override suspend fun remove(word: String): Result<Unit> {
         failure?.let { return Result.failure(it) }
         words.value = words.value.filterNot { it.word == word }

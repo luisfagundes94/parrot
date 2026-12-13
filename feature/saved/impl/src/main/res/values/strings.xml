@@ -5,6 +5,12 @@
     <string name="no_saved_words_hint">Bookmark a word to find it here later.</string>
     <string name="delete_word">Delete word</string>
     <string name="could_not_delete_word">Could not delete \"%1$s\"</string>
+    <string name="delete_all_words">Delete all words</string>
+    <string name="delete_all_words_title">Delete all saved words?</string>
+    <string name="delete_all_words_message">This can\'t be undone.</string>
+    <string name="delete_all">Delete all</string>
+    <string name="cancel">Cancel</string>
+    <string name="could_not_delete_all_words">Could not delete your saved words</string>
     <string name="something_went_wrong">Something went wrong, you can try again later</string>
     <string name="try_again">Try Again</string>
     <string name="words">%1$d words</string>

@@ -39,5 +39,9 @@ internal class SavedWordRepositoryImpl(
         dao.delete(word.normalized())
     }
 
+    override suspend fun removeAll(): Result<Unit> = safeRunCatching {
+        dao.deleteAll()
+    }
+
     private fun String.normalized() = trim().lowercase(Locale.ROOT)
 }
