@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,10 +17,11 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
+import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.search.impl.R
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.feature.search.impl.R
 import com.luisfagundes.feature.search.impl.presentation.components.RecentlyLookedUpWords
 import com.luisfagundes.feature.search.impl.presentation.components.WordSearchBar
 import com.luisfagundes.feature.search.impl.presentation.effect.SearchEffect
@@ -89,11 +89,10 @@ private fun SearchErrorContent(
             text = message,
             textAlign = TextAlign.Center
         )
-        Button(
+        ParrotButton(
+            text = stringResource(R.string.try_again),
             onClick = { sendEvent(SearchEvent.OnGetRecentlyLookedUpWords) }
-        ) {
-            Text(stringResource(R.string.try_again))
-        }
+        )
     }
 }
 
