@@ -19,4 +19,7 @@ internal interface SavedWordDao {
 
     @Query("DELETE FROM saved_words WHERE word = :word")
     suspend fun delete(word: String)
+
+    @Query("DELETE FROM saved_words")
+    suspend fun deleteAll()
 }

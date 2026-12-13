@@ -63,11 +63,23 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
+    fun `removeAll deletes every word`() = runTest {
+        repository.save(SavedWord("first", "noun", "One."))
+        repository.save(SavedWord("second", "noun", "Two."))
+
+        val result = repository.removeAll()
+
+        assertTrue(result.isSuccess)
+        assertTrue(repository.observeSavedWords().first().isEmpty())
+    }
+
+    @Test
     fun `save and remove report dao failures`() = runTest {
         dao.failure = IllegalStateException("disk full")
 
         assertTrue(repository.save(SavedWord("word", "noun", "x")).isFailure)
         assertTrue(repository.remove("word").isFailure)
+        assertTrue(repository.removeAll().isFailure)
     }
 }
 
@@ -84,6 +96,11 @@ private class FakeSavedWordDao : SavedWordDao {
     override suspend fun upsert(entity: SavedWordEntity) {
         failure?.let { throw it }
         entities.value = entities.value.filterNot { it.word == entity.word } + entity
+    }
+
+    override suspend fun deleteAll() {
+        failure?.let { throw it }
+        entities.value = emptyList()
     }
 
     override suspend fun delete(word: String) {

@@ -30,6 +30,7 @@ internal class SavedWordViewModel @Inject constructor(
                 SavedWordEffect.NavigateToWordDetail(event.word)
             }
             is SavedWordEvent.OnDeleteWord -> deleteWord(event.word)
+            is SavedWordEvent.OnDeleteAllWords -> deleteAllWords()
         }
     }
 
@@ -45,6 +46,15 @@ internal class SavedWordViewModel @Inject constructor(
                     setState { SavedWordState.Error(message) }
                 }
                 .collect { words -> setState { SavedWordState.Content(words) } }
+        }
+    }
+
+    private fun deleteAllWords() {
+        viewModelScope.launch {
+            repository.removeAll().onFailure {
+                val message = resourceProvider.getString(R.string.could_not_delete_all_words)
+                sendEffect { SavedWordEffect.ShowMessage(message) }
+            }
         }
     }
 
