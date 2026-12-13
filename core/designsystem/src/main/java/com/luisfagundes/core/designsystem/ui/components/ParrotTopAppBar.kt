@@ -25,6 +25,5 @@ fun ParrotTopAppBar(
         navigationIcon = navigationIcon,
         actions = actions,
         colors = colors,
-        contentPadding = PaddingValues(horizontal = MaterialTheme.spacing.content)
     )
 }
