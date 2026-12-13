@@ -23,13 +23,9 @@ internal fun WordDetailTopBar(
 ) {
     ParrotTopAppBar(
         modifier = modifier,
-        navigationIcon = {
-            RoundIconButton(
-                onClick = onBackClick,
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.go_back)
-            )
-        },
+        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+        navigationIconContentDescription = stringResource(R.string.go_back),
+        onNavigationClick = onBackClick,
         actions = {
             if (isBookmarked != null) {
                 RoundIconButton(

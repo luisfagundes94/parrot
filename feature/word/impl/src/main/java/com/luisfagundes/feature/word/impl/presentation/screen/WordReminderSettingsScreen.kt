@@ -15,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -65,21 +66,10 @@ internal fun WordReminderSettingsScreen(
 ) {
     Column {
         ParrotTopAppBar(
-            navigationIcon = {
-                RoundIconButton(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.go_back),
-                    onClick = { sendEvent(WordReminderSettingsEvent.OnBackClick) }
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(R.string.word_reminder_settings),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = MaterialTheme.spacing.verySmall)
-                )
-            }
+            title = stringResource(R.string.word_reminder_settings),
+            navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+            navigationIconContentDescription = stringResource(R.string.go_back),
+            onNavigationClick = { sendEvent(WordReminderSettingsEvent.OnBackClick) }
         )
         when (uiState) {
             is WordReminderSettingsState.Loading -> WordReminderSettingsLoadingContent(
