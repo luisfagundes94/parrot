@@ -3,10 +3,7 @@ package com.luisfagundes.feature.saved.impl.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,6 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +27,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
-import com.luisfagundes.core.designsystem.ui.components.ParrotTopAppBar
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
@@ -78,7 +75,7 @@ private fun SavedWordScreen(
 ) {
     Scaffold(
         topBar = {
-            ParrotTopAppBar(
+            TopAppBar(
                 title = {
                     Column {
                         Text(
