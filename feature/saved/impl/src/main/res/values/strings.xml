@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="saved_title">Saved words</string>
+    <string name="saved_title">Saved</string>
     <string name="no_saved_words">No saved words yet</string>
     <string name="no_saved_words_hint">Bookmark a word to find it here later.</string>
     <string name="delete_word">Delete word</string>
