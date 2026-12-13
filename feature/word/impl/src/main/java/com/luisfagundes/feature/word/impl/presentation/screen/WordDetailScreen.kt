@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
+import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.word.impl.R
@@ -130,9 +130,10 @@ private fun WordDetailError(
             text = message,
             textAlign = TextAlign.Center
         )
-        Button(onClick = onRetryClick) {
-            Text(stringResource(R.string.try_again))
-        }
+        ParrotButton(
+            text = stringResource(R.string.try_again),
+            onClick = onRetryClick
+        )
     }
 }
 
@@ -168,7 +169,8 @@ private fun WordDetailContent(
                 MeaningSection(meaning = meaning, word = state.word)
             }
         }
-        Button(
+        ParrotButton(
+            text = stringResource(R.string.set_a_reminder),
             onClick = {
                 state.meanings.firstOrNull()?.let { meaning ->
                     sendEvent(
@@ -184,12 +186,7 @@ private fun WordDetailContent(
                 .fillMaxWidth()
                 .padding(MaterialTheme.spacing.default)
                 .heightIn(min = 56.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.set_a_reminder),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
+        )
     }
 }
 

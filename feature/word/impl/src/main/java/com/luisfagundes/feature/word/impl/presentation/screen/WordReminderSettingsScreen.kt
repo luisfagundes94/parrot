@@ -10,24 +10,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.components.ParrotTopAppBar
-import com.luisfagundes.core.designsystem.ui.components.RoundIconButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.word.impl.R
@@ -117,13 +113,10 @@ private fun WordReminderSettingsErrorContent(
         Spacer(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
-        Button(
+        ParrotButton(
+            text = stringResource(R.string.try_again),
             onClick = { sendEvent(WordReminderSettingsEvent.OnRetrySavingReminder) }
-        ) {
-            Text(
-                text = stringResource(R.string.try_again)
-            )
-        }
+        )
     }
 }
 
