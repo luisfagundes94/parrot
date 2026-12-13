@@ -79,8 +79,7 @@ private fun SavedWordScreen(
                 title = {
                     Column {
                         Text(
-                            text = stringResource(R.string.saved_title),
-                            style = MaterialTheme.typography.headlineMedium
+                            text = stringResource(R.string.saved_title)
                         )
                         if (state is SavedWordState.Content) {
                             Text(
