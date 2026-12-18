@@ -2,7 +2,7 @@ package com.luisfagundes.feature.word.impl.presentation.viewmodel
 
 import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.feature.word.api.navigation.WordReminderSettingsKey
-import com.luisfagundes.feature.word.impl.domain.speech.ReminderFrequency
+import com.luisfagundes.feature.word.impl.domain.ReminderFrequency
 import com.luisfagundes.feature.word.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordReminderSettingsEvent
 import com.luisfagundes.feature.word.impl.presentation.state.WordReminderSettingsState
