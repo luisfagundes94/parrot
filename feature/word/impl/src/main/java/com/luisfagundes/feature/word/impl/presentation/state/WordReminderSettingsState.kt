@@ -1,7 +1,7 @@
 package com.luisfagundes.feature.word.impl.presentation.state
 
 import com.luisfagundes.core.common.presentation.arch.state.UiState
-import com.luisfagundes.feature.word.impl.domain.speech.ReminderFrequency
+import com.luisfagundes.feature.word.impl.domain.ReminderFrequency
 import java.time.LocalTime
 
 internal sealed interface WordReminderSettingsState : UiState {
