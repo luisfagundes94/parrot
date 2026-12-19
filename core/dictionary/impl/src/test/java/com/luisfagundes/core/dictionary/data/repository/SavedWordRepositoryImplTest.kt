@@ -2,8 +2,10 @@ package com.luisfagundes.core.dictionary.data.repository
 
 import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
+import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -19,7 +21,7 @@ internal class SavedWordRepositoryImplTest {
 
     private val dao = FakeSavedWordDao()
     private var now = 1L
-    private val reminder = WordReminder(intervalDays = 7, minuteOfDay = 9 * 60)
+    private val reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 30))
     private val repository = SavedWordRepositoryImpl(dao, clock = { now })
 
     @Test
@@ -87,6 +89,27 @@ internal class SavedWordRepositoryImplTest {
             SavedWord("word", "noun", "x", reminder),
             repository.getSavedWord("WORD").getOrThrow(),
         )
+    }
+
+    @Test
+    fun `setReminder stores the reminder as interval and minute of day`() = runTest {
+        // When
+        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+
+        // Then
+        val entity = dao.get("word")
+        assertEquals(7L, entity?.reminderIntervalDays)
+        assertEquals(9 * 60 + 30, entity?.reminderMinuteOfDay)
+    }
+
+    @Test
+    fun `an unknown stored interval reads as no reminder`() = runTest {
+        // Given
+        repository.save(SavedWord("word", "noun", "x"))
+        dao.updateReminder("word", intervalDays = 3, minuteOfDay = 9 * 60)
+
+        // When / Then
+        assertNull(repository.getSavedWord("word").getOrThrow()?.reminder)
     }
 
     @Test

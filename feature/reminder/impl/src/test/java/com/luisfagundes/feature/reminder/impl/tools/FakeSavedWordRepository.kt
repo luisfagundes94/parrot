@@ -1,7 +1,7 @@
 package com.luisfagundes.feature.reminder.impl.tools
 
+import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +41,7 @@ internal class FakeSavedWordRepository : SavedWordRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun setReminder(word: SavedWord, reminder: WordReminder): Result<Unit> {
+    override suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit> {
         failure?.let { return Result.failure(it) }
         val saved = words.value.find { it.text == word.text } ?: word
         words.value = words.value.filterNot { it.text == word.text } + saved.copy(reminder = reminder)

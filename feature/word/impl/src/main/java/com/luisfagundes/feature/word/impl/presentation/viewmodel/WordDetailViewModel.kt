@@ -9,7 +9,6 @@ import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
-import com.luisfagundes.feature.reminder.api.model.toReminder
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import com.luisfagundes.feature.word.impl.R
 import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
@@ -100,7 +99,7 @@ internal class WordDetailViewModel @Inject constructor(
                     setStateOf<WordDetailState.Content> {
                         it.copy(
                             isBookmarked = saved != null,
-                            reminder = saved?.reminder?.toReminder()
+                            reminder = saved?.reminder
                         )
                     }
                 }

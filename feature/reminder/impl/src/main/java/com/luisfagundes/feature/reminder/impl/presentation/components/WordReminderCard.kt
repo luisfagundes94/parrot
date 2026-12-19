@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.presentation.toDisplayText
 import com.luisfagundes.feature.reminder.api.presentation.toLabel
 import com.luisfagundes.feature.reminder.impl.R

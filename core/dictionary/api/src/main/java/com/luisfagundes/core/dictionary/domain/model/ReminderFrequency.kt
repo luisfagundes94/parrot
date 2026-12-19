@@ -1,4 +1,4 @@
-package com.luisfagundes.feature.reminder.api.model
+package com.luisfagundes.core.dictionary.domain.model
 
 enum class ReminderFrequency(val days: Long) {
     DAILY(1),

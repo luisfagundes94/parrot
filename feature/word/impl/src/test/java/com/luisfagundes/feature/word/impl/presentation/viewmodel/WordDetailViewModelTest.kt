@@ -3,12 +3,11 @@ package com.luisfagundes.feature.word.impl.presentation.viewmodel
 import app.cash.turbine.test
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
 import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi
@@ -296,7 +295,7 @@ internal class WordDetailViewModelTest {
     fun `shows the active reminder of the word`() {
         // Given
         savedWordRepository.words.value = listOf(
-            SavedWord("serendipity", "noun", "x", WordReminder(1, 540))
+            SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
         )
 
         // When

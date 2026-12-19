@@ -4,8 +4,9 @@ import com.luisfagundes.core.common.tools.safeRunCatching
 import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.data.local.toDomain
+import com.luisfagundes.core.dictionary.data.local.toMinuteOfDay
+import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import java.util.Locale
 import javax.inject.Inject
@@ -42,13 +43,13 @@ internal class SavedWordRepositoryImpl(
         dao.deleteAll()
     }
 
-    override suspend fun setReminder(word: SavedWord, reminder: WordReminder): Result<Unit> =
+    override suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit> =
         safeRunCatching {
             dao.insertIfAbsent(word.toEntity())
             dao.updateReminder(
                 word = word.text.normalized(),
-                intervalDays = reminder.intervalDays,
-                minuteOfDay = reminder.minuteOfDay,
+                intervalDays = reminder.frequency.days,
+                minuteOfDay = reminder.time.toMinuteOfDay(),
             )
         }
 

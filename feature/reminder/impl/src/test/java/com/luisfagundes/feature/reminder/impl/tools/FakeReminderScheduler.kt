@@ -1,6 +1,6 @@
 package com.luisfagundes.feature.reminder.impl.tools
 
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import java.time.Instant
 import java.time.LocalTime

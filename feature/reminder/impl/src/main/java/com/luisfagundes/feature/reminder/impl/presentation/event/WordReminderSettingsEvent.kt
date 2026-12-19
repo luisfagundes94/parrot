@@ -1,7 +1,7 @@
 package com.luisfagundes.feature.reminder.impl.presentation.event
 
 import com.luisfagundes.core.common.presentation.arch.event.UiEvent
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import java.time.LocalTime
 
 internal sealed interface WordReminderSettingsEvent : UiEvent {

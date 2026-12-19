@@ -1,7 +1,7 @@
 package com.luisfagundes.feature.reminder.impl.presentation.state
 
 import com.luisfagundes.core.common.presentation.arch.state.UiState
-import com.luisfagundes.feature.reminder.api.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.Reminder
 import java.time.ZonedDateTime
 
 internal sealed interface RemindersState : UiState {

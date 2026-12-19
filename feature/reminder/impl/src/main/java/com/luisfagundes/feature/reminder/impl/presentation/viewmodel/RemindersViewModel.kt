@@ -5,7 +5,6 @@ import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.tools.ResourceProvider
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
-import com.luisfagundes.feature.reminder.api.model.toReminder
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import com.luisfagundes.feature.reminder.impl.R
 import com.luisfagundes.feature.reminder.impl.domain.usecase.DeleteAllRemindersUseCase
@@ -82,7 +81,7 @@ internal class RemindersViewModel @Inject constructor(
     }
 
     private fun SavedWord.toReminderFlow(): Flow<WordReminderUi>? {
-        val reminder = reminder?.toReminder() ?: return null
+        val reminder = reminder ?: return null
         return scheduler.observeNextRun(text).map { nextRun ->
             WordReminderUi(
                 word = text,

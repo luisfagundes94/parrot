@@ -3,12 +3,11 @@ package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.tools.ResourceProvider
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.firstOccurrence
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
-import com.luisfagundes.feature.reminder.api.model.firstOccurrence
-import com.luisfagundes.feature.reminder.api.model.toReminder
 import com.luisfagundes.feature.reminder.api.navigation.ReminderSettingsNavKey
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import com.luisfagundes.feature.reminder.impl.R
@@ -66,7 +65,7 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
         viewModelScope.launch {
             savedWordRepository.getSavedWord(key.word)
                 .onSuccess { word ->
-                    val reminder = word?.reminder?.toReminder()
+                    val reminder = word?.reminder
                     val nextRun = reminder?.let { reminderScheduler.nextRun(key.word) }
                     activeNextRun = nextRun?.atZone(clock.zone)
                     activeReminder = reminder.takeIf { nextRun != null }

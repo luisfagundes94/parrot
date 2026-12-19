@@ -1,6 +1,6 @@
 package com.luisfagundes.feature.reminder.api.schedule
 
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import java.time.Instant
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow

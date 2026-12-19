@@ -1,10 +1,9 @@
 package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 
 import app.cash.turbine.test
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.navigation.ReminderSettingsNavKey
 import com.luisfagundes.feature.reminder.impl.domain.usecase.SetWordReminderUseCase
 import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUseCase
@@ -105,7 +104,7 @@ internal class WordReminderSettingsViewModelTest {
             )
             assertEquals(
                 listOf(
-                    SavedWord("serendipity", "noun", "First definition.", WordReminder(7, 1110))
+                    SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)))
                 ),
                 repository.words.value
             )
@@ -234,7 +233,7 @@ internal class WordReminderSettingsViewModelTest {
 
     private fun givenSavedReminder() {
         repository.words.value = listOf(
-            SavedWord("serendipity", "noun", "First definition.", WordReminder(7, 1110))
+            SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)))
         )
     }
 

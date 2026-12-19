@@ -2,8 +2,10 @@ package com.luisfagundes.core.dictionary.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
+import java.time.LocalTime
 
 /** A word the user bookmarked, keyed by the normalized (trimmed, lowercase) word. */
 @Entity(tableName = "saved_words")
@@ -23,9 +25,16 @@ internal fun SavedWordEntity.toDomain() = SavedWord(
     reminder = toReminder(),
 )
 
-private fun SavedWordEntity.toReminder(): WordReminder? {
-    return WordReminder(
-        intervalDays = reminderIntervalDays ?: return null,
-        minuteOfDay = reminderMinuteOfDay ?: return null,
+private const val MINUTES_PER_HOUR = 60
+
+internal fun LocalTime.toMinuteOfDay() = hour * MINUTES_PER_HOUR + minute
+
+// A stored interval that no longer matches a frequency reads as no reminder.
+private fun SavedWordEntity.toReminder(): Reminder? {
+    val frequency = ReminderFrequency.entries.find { it.days == reminderIntervalDays } ?: return null
+    val minuteOfDay = reminderMinuteOfDay ?: return null
+    return Reminder(
+        frequency = frequency,
+        time = LocalTime.of(minuteOfDay / MINUTES_PER_HOUR, minuteOfDay % MINUTES_PER_HOUR),
     )
 }

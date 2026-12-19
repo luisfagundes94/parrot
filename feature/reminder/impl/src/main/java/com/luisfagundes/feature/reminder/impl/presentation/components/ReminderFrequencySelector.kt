@@ -18,7 +18,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.presentation.toLabel
 
 @Composable

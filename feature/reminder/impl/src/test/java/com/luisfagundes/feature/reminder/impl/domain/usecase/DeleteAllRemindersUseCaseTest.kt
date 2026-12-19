@@ -1,9 +1,11 @@
 package com.luisfagundes.feature.reminder.impl.domain.usecase
 
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import com.luisfagundes.feature.reminder.impl.tools.FakeReminderScheduler
 import com.luisfagundes.feature.reminder.impl.tools.FakeSavedWordRepository
+import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -14,7 +16,7 @@ internal class DeleteAllRemindersUseCaseTest {
     private val repository = FakeSavedWordRepository()
     private val scheduler = FakeReminderScheduler()
     private val deleteAllReminders = DeleteAllRemindersUseCase(repository, scheduler)
-    private val reminded = SavedWord("serendipity", "noun", "x", WordReminder(1, 540))
+    private val reminded = SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
     private val bookmarked = SavedWord("resilient", "adjective", "y")
 
     @Test

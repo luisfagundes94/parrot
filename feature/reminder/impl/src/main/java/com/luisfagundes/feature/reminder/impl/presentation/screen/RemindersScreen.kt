@@ -43,8 +43,8 @@ import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.impl.R
 import com.luisfagundes.feature.reminder.impl.presentation.components.WordReminderCard
 import com.luisfagundes.feature.reminder.impl.presentation.effect.RemindersEffect

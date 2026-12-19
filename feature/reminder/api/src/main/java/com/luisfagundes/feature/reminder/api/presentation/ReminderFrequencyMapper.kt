@@ -1,8 +1,8 @@
 package com.luisfagundes.feature.reminder.api.presentation
 
 import android.content.Context
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.R
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
 
 fun ReminderFrequency.toLabel(context: Context): String {
     return when (this) {

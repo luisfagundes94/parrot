@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.feature.reminder.api.presentation.toDisplayText
 import com.luisfagundes.feature.reminder.impl.R
 import com.luisfagundes.feature.reminder.impl.presentation.tools.toDisplayText

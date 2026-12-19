@@ -1,7 +1,7 @@
 package com.luisfagundes.core.dictionary.domain.repository
 
+import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import kotlinx.coroutines.flow.Flow
 
 interface SavedWordRepository {
@@ -13,7 +13,7 @@ interface SavedWordRepository {
     suspend fun remove(word: String): Result<Unit>
     suspend fun removeAll(): Result<Unit>
 
-    suspend fun setReminder(word: SavedWord, reminder: WordReminder): Result<Unit>
+    suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit>
     suspend fun clearReminder(word: String): Result<Unit>
     suspend fun clearAllReminders(): Result<Unit>
 }

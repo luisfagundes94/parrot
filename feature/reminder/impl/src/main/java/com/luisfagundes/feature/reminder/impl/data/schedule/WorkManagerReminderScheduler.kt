@@ -6,9 +6,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import com.luisfagundes.feature.reminder.api.model.Reminder
-import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
-import com.luisfagundes.feature.reminder.api.model.firstOccurrence
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.firstOccurrence
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Duration

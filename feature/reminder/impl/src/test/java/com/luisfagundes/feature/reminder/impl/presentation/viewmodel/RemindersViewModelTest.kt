@@ -1,8 +1,9 @@
 package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 
 import app.cash.turbine.test
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import com.luisfagundes.feature.reminder.impl.R
 import com.luisfagundes.feature.reminder.impl.domain.usecase.DeleteAllRemindersUseCase
 import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUseCase
@@ -16,6 +17,7 @@ import com.luisfagundes.feature.reminder.impl.tools.MainDispatcherExtension
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
@@ -43,8 +45,8 @@ internal class RemindersViewModelTest {
         resourceProvider
     )
 
-    private val later = SavedWord("serendipity", "noun", "x", WordReminder(7, 540))
-    private val sooner = SavedWord("resilient", "adjective", "y", WordReminder(1, 600))
+    private val later = SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 0)))
+    private val sooner = SavedWord("resilient", "adjective", "y", Reminder(ReminderFrequency.DAILY, LocalTime.of(10, 0)))
     private val bookmarked = SavedWord("ephemeral", "adjective", "z")
 
     @Test
