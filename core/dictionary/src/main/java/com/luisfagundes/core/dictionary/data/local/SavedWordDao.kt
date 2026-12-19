@@ -28,6 +28,9 @@ internal interface SavedWordDao {
     )
     suspend fun updateReminder(word: String, intervalDays: Long?, minuteOfDay: Int?)
 
+    @Query("UPDATE saved_words SET reminderIntervalDays = NULL, reminderMinuteOfDay = NULL")
+    suspend fun clearAllReminders()
+
     @Upsert
     suspend fun upsert(entity: SavedWordEntity)
 

@@ -1,7 +1,7 @@
 package com.luisfagundes.feature.word.impl.presentation.state
 
 import com.luisfagundes.core.common.presentation.arch.state.UiState
-import com.luisfagundes.feature.word.impl.domain.model.Reminder
+import com.luisfagundes.feature.reminder.api.model.Reminder
 
 internal sealed interface WordDetailState : UiState {
     data object Loading : WordDetailState

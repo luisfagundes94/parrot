@@ -29,6 +29,8 @@ import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
+import com.luisfagundes.feature.reminder.api.presentation.toDisplayText
+import com.luisfagundes.feature.reminder.api.presentation.toLabel
 import com.luisfagundes.feature.word.impl.R
 import com.luisfagundes.feature.word.impl.presentation.components.MeaningSection
 import com.luisfagundes.feature.word.impl.presentation.components.WordDetailTopBar
@@ -37,8 +39,6 @@ import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
 import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi
 import com.luisfagundes.feature.word.impl.presentation.state.WordDetailState
-import com.luisfagundes.feature.word.impl.presentation.tools.toDisplayText
-import com.luisfagundes.feature.word.impl.presentation.tools.toLabel
 import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordDetailViewModel
 
 @Composable

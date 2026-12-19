@@ -16,6 +16,9 @@
             <option value="$PROJECT_DIR$/core/dictionary" />
             <option value="$PROJECT_DIR$/core/navigation" />
             <option value="$PROJECT_DIR$/feature" />
+            <option value="$PROJECT_DIR$/feature/reminder" />
+            <option value="$PROJECT_DIR$/feature/reminder/api" />
+            <option value="$PROJECT_DIR$/feature/reminder/impl" />
             <option value="$PROJECT_DIR$/feature/review" />
             <option value="$PROJECT_DIR$/feature/review/api" />
             <option value="$PROJECT_DIR$/feature/review/impl" />

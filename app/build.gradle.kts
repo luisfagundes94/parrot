@@ -56,6 +56,8 @@ dependencies {
     implementation(project(":feature:word:impl"))
     implementation(project(":feature:saved:api"))
     implementation(project(":feature:saved:impl"))
+    implementation(project(":feature:reminder:api"))
+    implementation(project(":feature:reminder:impl"))
 
     // Desugaring
     coreLibraryDesugaring(libs.desugar.jdk.libs)

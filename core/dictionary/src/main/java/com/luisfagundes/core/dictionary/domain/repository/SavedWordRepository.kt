@@ -15,4 +15,5 @@ interface SavedWordRepository {
 
     suspend fun setReminder(word: SavedWord, reminder: WordReminder): Result<Unit>
     suspend fun clearReminder(word: String): Result<Unit>
+    suspend fun clearAllReminders(): Result<Unit>
 }

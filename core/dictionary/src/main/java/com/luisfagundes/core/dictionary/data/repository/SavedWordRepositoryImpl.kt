@@ -56,6 +56,10 @@ internal class SavedWordRepositoryImpl(
         dao.updateReminder(word.normalized(), intervalDays = null, minuteOfDay = null)
     }
 
+    override suspend fun clearAllReminders(): Result<Unit> = safeRunCatching {
+        dao.clearAllReminders()
+    }
+
     private fun SavedWord.toEntity() = SavedWordEntity(
         word = text.normalized(),
         partOfSpeech = partOfSpeech,

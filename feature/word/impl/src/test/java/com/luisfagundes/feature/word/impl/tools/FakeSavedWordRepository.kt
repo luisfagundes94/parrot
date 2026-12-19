@@ -53,4 +53,10 @@ internal class FakeSavedWordRepository : SavedWordRepository {
         words.value = words.value.map { if (it.text == word) it.copy(reminder = null) else it }
         return Result.success(Unit)
     }
+
+    override suspend fun clearAllReminders(): Result<Unit> {
+        failure?.let { return Result.failure(it) }
+        words.value = words.value.map { it.copy(reminder = null) }
+        return Result.success(Unit)
+    }
 }

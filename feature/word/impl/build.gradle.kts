@@ -38,6 +38,7 @@ android {
 dependencies {
     // Api
     implementation(project(":feature:word:api"))
+    implementation(project(":feature:reminder:api"))
 
     // Core
     implementation(project(":core:common"))
@@ -45,12 +46,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
 
-    implementation(libs.androidx.work.runtime.ktx)
-
     // Hilt
-    implementation(libs.androidx.hilt.common)
-    implementation(libs.androidx.hilt.work)
-    ksp(libs.androidx.hilt.compiler)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

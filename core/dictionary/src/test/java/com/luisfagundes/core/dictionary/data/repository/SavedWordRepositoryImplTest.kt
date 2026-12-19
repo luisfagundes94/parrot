@@ -117,6 +117,22 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
+    fun `clearAllReminders removes every reminder and keeps the words`() = runTest {
+        // Given
+        repository.setReminder(SavedWord("first", "noun", "One."), reminder)
+        repository.setReminder(SavedWord("second", "noun", "Two."), reminder)
+
+        // When
+        val result = repository.clearAllReminders()
+
+        // Then
+        assertTrue(result.isSuccess)
+        val words = repository.observeSavedWords().first()
+        assertEquals(2, words.size)
+        assertTrue(words.all { it.reminder == null })
+    }
+
+    @Test
     fun `reminder operations report dao failures`() = runTest {
         // Given
         dao.failure = IllegalStateException("disk full")
@@ -125,6 +141,7 @@ internal class SavedWordRepositoryImplTest {
         assertTrue(repository.getSavedWord("word").isFailure)
         assertTrue(repository.setReminder(SavedWord("word", "noun", "x"), reminder).isFailure)
         assertTrue(repository.clearReminder("word").isFailure)
+        assertTrue(repository.clearAllReminders().isFailure)
     }
 
     @Test
@@ -162,6 +179,13 @@ private class FakeSavedWordDao : SavedWordDao {
         entities.value = entities.value.map {
             if (it.word != word) return@map it
             it.copy(reminderIntervalDays = intervalDays, reminderMinuteOfDay = minuteOfDay)
+        }
+    }
+
+    override suspend fun clearAllReminders() {
+        failure?.let { throw it }
+        entities.value = entities.value.map {
+            it.copy(reminderIntervalDays = null, reminderMinuteOfDay = null)
         }
     }
 

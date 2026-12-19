@@ -7,8 +7,8 @@ import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.model.WordReminder
-import com.luisfagundes.feature.word.impl.domain.model.Reminder
-import com.luisfagundes.feature.word.impl.domain.model.ReminderFrequency
+import com.luisfagundes.feature.reminder.api.model.Reminder
+import com.luisfagundes.feature.reminder.api.model.ReminderFrequency
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
 import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi

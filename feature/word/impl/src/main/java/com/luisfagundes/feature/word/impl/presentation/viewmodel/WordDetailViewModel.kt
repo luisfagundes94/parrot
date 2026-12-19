@@ -9,9 +9,9 @@ import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
+import com.luisfagundes.feature.reminder.api.model.toReminder
+import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import com.luisfagundes.feature.word.impl.R
-import com.luisfagundes.feature.word.impl.domain.model.toReminder
-import com.luisfagundes.feature.word.impl.domain.schedule.ReminderScheduler
 import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
