@@ -1,11 +1,6 @@
 package com.luisfagundes.feature.word.impl.presentation.screen
 
 import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.LocalShowMessage
@@ -50,6 +44,8 @@ import com.luisfagundes.feature.word.impl.presentation.components.ReminderWordCa
 import com.luisfagundes.feature.word.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordReminderSettingsEvent
 import com.luisfagundes.feature.word.impl.presentation.state.WordReminderSettingsState
+import com.luisfagundes.feature.word.impl.presentation.tools.hasNotificationPermission
+import com.luisfagundes.feature.word.impl.presentation.tools.openAppNotificationSettings
 import com.luisfagundes.feature.word.impl.presentation.tools.toDisplayText
 import com.luisfagundes.feature.word.impl.presentation.tools.toLabel
 import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordReminderSettingsViewModel
@@ -133,19 +129,6 @@ private fun NotificationPermissionDeniedDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
-    )
-}
-
-private fun Context.hasNotificationPermission(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-        PackageManager.PERMISSION_GRANTED
-
-private fun Context.openAppNotificationSettings() {
-    startActivity(
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
 }
 
