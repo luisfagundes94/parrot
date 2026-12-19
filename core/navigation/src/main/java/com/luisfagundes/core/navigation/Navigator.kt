@@ -8,7 +8,6 @@ class Navigator(val state: NavigationState) {
         else state.currentStack.add(key)
     }
 
-    /** Closes every screen opened on top of the current tab's first one. */
     fun goToRoot() {
         val stack = state.currentStack
         while (stack.size > 1) stack.removeLastOrNull()

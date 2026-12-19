@@ -66,8 +66,10 @@ internal class WordReminderSettingsViewModelTest {
         // Given
         givenSavedReminder()
 
-        // Then
+        // When
         val content = content()
+
+        // Then
         assertEquals(ReminderFrequency.WEEKLY, content.selectedFrequency)
         assertEquals(LocalTime.of(18, 30), content.selectedTime)
         assertTrue(content.hasReminder)
@@ -75,14 +77,17 @@ internal class WordReminderSettingsViewModelTest {
 
     @Test
     fun `starts empty for a word without a reminder`() {
+        // When
         val content = content()
 
+        // Then
         assertNull(content.selectedFrequency)
         assertFalse(content.hasReminder)
     }
 
     @Test
     fun `OnSaveReminderClick saves the word and schedules its reminder`() = runTest {
+        // Given
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnFrequencySelected(ReminderFrequency.WEEKLY))
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnTimeSelected(LocalTime.of(18, 30)))
 
@@ -108,8 +113,10 @@ internal class WordReminderSettingsViewModelTest {
 
     @Test
     fun `OnSaveReminderClick without frequency does not schedule`() {
+        // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
 
+        // Then
         assertTrue(scheduler.scheduled.isEmpty())
     }
 
@@ -135,22 +142,30 @@ internal class WordReminderSettingsViewModelTest {
 
     @Test
     fun `failed load shows an error and retry loads again`() {
+        // Given
         repository.failure = IllegalStateException("disk full")
+
+        // Then
         assertInstanceOf(WordReminderSettingsState.Error::class.java, viewModel.uiState.value)
 
+        // When
         repository.failure = null
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnRetrySavingReminder)
 
+        // Then
         assertFalse(content().hasReminder)
     }
 
     @Test
     fun `OnTurnOffReminderClick cancels the reminder and keeps the word`() = runTest {
+        // Given
         givenSavedReminder()
 
         viewModel.uiEffect.test {
+            // When
             viewModel.dispatchEvent(WordReminderSettingsEvent.OnTurnOffReminderClick)
 
+            // Then
             assertEquals(WordReminderSettingsEffect.ReminderTurnedOff, awaitItem())
             assertEquals(listOf("serendipity"), scheduler.cancelled)
             assertNull(repository.words.value.single().reminder)
@@ -159,35 +174,52 @@ internal class WordReminderSettingsViewModelTest {
 
     @Test
     fun `next reminder follows the selected frequency and time`() {
+        // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnFrequencySelected(ReminderFrequency.DAILY))
+
+        // Then
         assertEquals(at("2026-11-08T09:00:00Z"), content().nextReminder)
 
+        // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnTimeSelected(LocalTime.of(18, 30)))
+
+        // Then
         assertEquals(at("2026-11-07T18:30:00Z"), content().nextReminder)
 
+        // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnFrequencySelected(ReminderFrequency.WEEKLY))
+
+        // Then
         assertEquals(at("2026-11-13T18:30:00Z"), content().nextReminder)
     }
 
     @Test
     fun `next reminder of an active reminder is the scheduled run`() {
+        // Given
         scheduler.nextRun = Instant.parse("2026-11-10T18:30:00Z")
         givenSavedReminder()
 
+        // Then
         assertEquals(at("2026-11-10T18:30:00Z"), content().nextReminder)
 
+        // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnTimeSelected(LocalTime.of(20, 0)))
+
+        // Then
         assertEquals(at("2026-11-13T20:00:00Z"), content().nextReminder)
     }
 
     @Test
     fun `saving an unchanged active reminder does not reschedule it`() = runTest {
+        // Given
         scheduler.nextRun = Instant.parse("2026-11-10T18:30:00Z")
         givenSavedReminder()
 
         viewModel.uiEffect.test {
+            // When
             viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
 
+            // Then
             val reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30))
             assertEquals(WordReminderSettingsEffect.ReminderSaved(reminder), awaitItem())
             assertTrue(scheduler.scheduled.isEmpty())

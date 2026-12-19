@@ -9,7 +9,6 @@ internal data class Reminder(
     val time: LocalTime
 )
 
-/** When a reminder set at [now] fires for the first time. */
 internal fun Reminder.firstOccurrence(now: ZonedDateTime): ZonedDateTime {
     var nextTime = now.with(time)
     if (!nextTime.isAfter(now)) nextTime = nextTime.plusDays(1)

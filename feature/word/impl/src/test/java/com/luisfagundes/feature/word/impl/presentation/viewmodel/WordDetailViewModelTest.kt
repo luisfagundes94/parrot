@@ -280,8 +280,10 @@ internal class WordDetailViewModelTest {
 
     @Test
     fun `OnSetReminderClick navigates to reminder settings`() {
+        // Given
         loadWord()
 
+        // When / Then
         runTestWithEffect(
             event = WordDetailEvent.OnSetReminderClick,
             expected = WordDetailEffect.NavigateToReminderSettings(
@@ -292,12 +294,15 @@ internal class WordDetailViewModelTest {
 
     @Test
     fun `shows the active reminder of the word`() {
+        // Given
         savedWordRepository.words.value = listOf(
             SavedWord("serendipity", "noun", "x", WordReminder(1, 540))
         )
 
+        // When
         loadWord()
 
+        // Then
         assertEquals(
             Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)),
             (viewModel.uiState.value as WordDetailState.Content).reminder
@@ -306,11 +311,14 @@ internal class WordDetailViewModelTest {
 
     @Test
     fun `removing the bookmark cancels the reminder`() {
+        // Given
         savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
         loadWord()
 
+        // When
         viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
 
+        // Then
         assertEquals(listOf("serendipity"), reminderScheduler.cancelled)
     }
 

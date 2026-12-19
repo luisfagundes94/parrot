@@ -78,8 +78,10 @@ internal class SavedWordRepositoryImplTest {
 
     @Test
     fun `setReminder saves an unsaved word with its reminder`() = runTest {
+        // When
         val result = repository.setReminder(SavedWord(" Word ", "noun", "x"), reminder)
 
+        // Then
         assertTrue(result.isSuccess)
         assertEquals(
             SavedWord("word", "noun", "x", reminder),
@@ -89,10 +91,13 @@ internal class SavedWordRepositoryImplTest {
 
     @Test
     fun `setReminder keeps the data of an already saved word`() = runTest {
+        // Given
         repository.save(SavedWord("word", "noun", "Original."))
 
+        // When
         repository.setReminder(SavedWord("word", "verb", "Other."), reminder)
 
+        // Then
         assertEquals(
             SavedWord("word", "noun", "Original.", reminder),
             repository.getSavedWord("word").getOrThrow(),
@@ -101,17 +106,22 @@ internal class SavedWordRepositoryImplTest {
 
     @Test
     fun `clearReminder removes the reminder and keeps the word`() = runTest {
+        // Given
         repository.setReminder(SavedWord("word", "noun", "x"), reminder)
 
+        // When
         repository.clearReminder(" Word ")
 
+        // Then
         assertEquals(SavedWord("word", "noun", "x"), repository.getSavedWord("word").getOrThrow())
     }
 
     @Test
     fun `reminder operations report dao failures`() = runTest {
+        // Given
         dao.failure = IllegalStateException("disk full")
 
+        // When / Then
         assertTrue(repository.getSavedWord("word").isFailure)
         assertTrue(repository.setReminder(SavedWord("word", "noun", "x"), reminder).isFailure)
         assertTrue(repository.clearReminder("word").isFailure)

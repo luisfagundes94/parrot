@@ -21,7 +21,6 @@ internal class StopReminderReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // On failure the notification stays, so the action can be tapped again.
                 stopWordReminder(word).onSuccess {
                     NotificationManagerCompat.from(context).cancel(word.hashCode())
                 }

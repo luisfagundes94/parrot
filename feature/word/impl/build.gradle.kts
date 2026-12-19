@@ -45,7 +45,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
 
-    // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
 
     // Hilt

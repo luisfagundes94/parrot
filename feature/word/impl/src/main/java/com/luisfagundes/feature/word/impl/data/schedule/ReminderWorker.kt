@@ -21,7 +21,6 @@ internal class ReminderWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val text = inputData.getString(KEY_WORD) ?: return stop()
         val word = words.getSavedWord(text).getOrElse { return Result.retry() }
-        // The word may have been removed from the saved screen since the reminder was set.
         if (word?.reminder == null) return stop()
         notifier.show(word)
         return Result.success()

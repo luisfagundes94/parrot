@@ -86,7 +86,6 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
     private fun saveReminder() {
         val content = getCurrentState() as? WordReminderSettingsState.Content ?: return
         val reminder = content.selectedReminder() ?: return
-        // Scheduling an unchanged reminder again would only push its next run further away.
         if (reminder == activeReminder) {
             sendEffect { WordReminderSettingsEffect.ReminderSaved(reminder) }
             return
