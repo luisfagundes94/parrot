@@ -76,12 +76,13 @@ internal class WordReminderSettingsViewModelTest {
     }
 
     @Test
-    fun `starts empty for a word without a reminder`() {
+    fun `starts with daily selected for a word without a reminder`() {
         // When
         val content = content()
 
         // Then
-        assertNull(content.selectedFrequency)
+        assertEquals(ReminderFrequency.DAILY, content.selectedFrequency)
+        assertEquals(LocalTime.of(9, 0), content.selectedTime)
         assertFalse(content.hasReminder)
     }
 
@@ -112,12 +113,15 @@ internal class WordReminderSettingsViewModelTest {
     }
 
     @Test
-    fun `OnSaveReminderClick without frequency does not schedule`() {
+    fun `OnSaveReminderClick without changes schedules a daily reminder`() {
         // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
 
         // Then
-        assertTrue(scheduler.scheduled.isEmpty())
+        assertEquals(
+            mapOf("serendipity" to (ReminderFrequency.DAILY to LocalTime.of(9, 0))),
+            scheduler.scheduled
+        )
     }
 
     @Test

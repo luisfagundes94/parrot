@@ -239,12 +239,11 @@ private fun WordReminderSettingsContent(
         Spacer(
             modifier = Modifier.height(MaterialTheme.spacing.default)
         )
-        val frequency = uiState.selectedFrequency
         val nextReminder = uiState.nextReminder
-        if (frequency != null && nextReminder != null) {
+        if (nextReminder != null) {
             NextReminderCard(
                 nextReminder = nextReminder,
-                frequency = frequency,
+                frequency = uiState.selectedFrequency,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -254,7 +253,6 @@ private fun WordReminderSettingsContent(
         ParrotButton(
             text = stringResource(R.string.save_reminder),
             onClick = { sendEvent(WordReminderSettingsEvent.OnSaveReminderClick) },
-            enabled = uiState.selectedFrequency != null,
             modifier = Modifier.fillMaxWidth()
         )
         if (uiState.hasReminder) {

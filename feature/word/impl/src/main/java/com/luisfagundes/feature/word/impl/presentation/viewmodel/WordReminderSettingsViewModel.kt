@@ -16,6 +16,7 @@ import com.luisfagundes.feature.word.impl.domain.usecase.SetWordReminderUseCase
 import com.luisfagundes.feature.word.impl.domain.usecase.StopWordReminderUseCase
 import com.luisfagundes.feature.word.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordReminderSettingsEvent
+import com.luisfagundes.feature.word.impl.presentation.state.DefaultReminderTime
 import com.luisfagundes.feature.word.impl.presentation.state.WordReminderSettingsState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -73,8 +74,8 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
                         WordReminderSettingsState.Content(
                             word = key.word,
                             description = key.description,
-                            selectedTime = reminder?.time,
-                            selectedFrequency = reminder?.frequency,
+                            selectedTime = reminder?.time ?: DefaultReminderTime,
+                            selectedFrequency = reminder?.frequency ?: ReminderFrequency.DAILY,
                             hasReminder = reminder != null
                         ).withNextReminder()
                     }
@@ -85,7 +86,7 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
 
     private fun saveReminder() {
         val content = getCurrentState() as? WordReminderSettingsState.Content ?: return
-        val reminder = content.selectedReminder() ?: return
+        val reminder = content.selectedReminder()
         if (reminder == activeReminder) {
             sendEffect { WordReminderSettingsEffect.ReminderSaved(reminder) }
             return
@@ -150,23 +151,17 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
         }
     }
 
-    private fun WordReminderSettingsState.Content.selectedReminder(): Reminder? {
-        val frequency = selectedFrequency ?: return null
-        return Reminder(frequency, selectedTime ?: DEFAULT_REMINDER_TIME)
-    }
+    private fun WordReminderSettingsState.Content.selectedReminder() =
+        Reminder(selectedFrequency, selectedTime)
 
     private fun WordReminderSettingsState.Content.withNextReminder(): WordReminderSettingsState.Content {
         val reminder = selectedReminder()
         val next = if (reminder == activeReminder) {
             activeNextRun
         } else {
-            reminder?.firstOccurrence(ZonedDateTime.now(clock))
+            reminder.firstOccurrence(ZonedDateTime.now(clock))
         }
         return copy(nextReminder = next)
-    }
-
-    private companion object {
-        val DEFAULT_REMINDER_TIME: LocalTime = LocalTime.of(9, 0)
     }
 
     @AssistedFactory

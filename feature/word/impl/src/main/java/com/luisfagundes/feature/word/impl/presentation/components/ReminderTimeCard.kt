@@ -29,16 +29,13 @@ import com.luisfagundes.feature.word.impl.R
 import com.luisfagundes.feature.word.impl.presentation.tools.toDisplayText
 import java.time.LocalTime
 
-private val DefaultReminderTime: LocalTime = LocalTime.of(9, 0)
-
 @Composable
 internal fun ReminderTimeCard(
-    selectedTime: LocalTime?,
+    selectedTime: LocalTime,
     onTimeSelected: (LocalTime) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    val time = selectedTime ?: DefaultReminderTime
     val context = LocalContext.current
     val is24Hour = DateFormat.is24HourFormat(context)
 
@@ -54,7 +51,7 @@ internal fun ReminderTimeCard(
             Text(text = stringResource(R.string.time))
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = time.toDisplayText(context),
+                text = selectedTime.toDisplayText(context),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.End
             )
@@ -67,7 +64,7 @@ internal fun ReminderTimeCard(
 
     if (showDialog) {
         ReminderTimePickerDialog(
-            initialTime = time,
+            initialTime = selectedTime,
             is24Hour = is24Hour,
             onConfirm = {
                 onTimeSelected(it)
