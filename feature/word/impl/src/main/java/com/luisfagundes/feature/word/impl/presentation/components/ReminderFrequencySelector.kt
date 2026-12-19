@@ -23,7 +23,7 @@ internal fun ReminderFrequencySelector(
     onSelect: (ReminderFrequency) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
         ReminderFrequency.entries.forEach { option ->
             SegmentedButton(
                 selected = selectedFrequency == option,
