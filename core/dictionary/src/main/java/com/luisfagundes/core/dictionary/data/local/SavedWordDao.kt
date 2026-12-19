@@ -1,6 +1,8 @@
 package com.luisfagundes.core.dictionary.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -11,8 +13,20 @@ internal interface SavedWordDao {
     @Query("SELECT * FROM saved_words ORDER BY savedAtMillis DESC")
     fun observeAll(): Flow<List<SavedWordEntity>>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM saved_words WHERE word = :word)")
-    fun observeIsSaved(word: String): Flow<Boolean>
+    @Query("SELECT * FROM saved_words WHERE word = :word")
+    fun observe(word: String): Flow<SavedWordEntity?>
+
+    @Query("SELECT * FROM saved_words WHERE word = :word")
+    suspend fun get(word: String): SavedWordEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(entity: SavedWordEntity)
+
+    @Query(
+        "UPDATE saved_words SET reminderIntervalDays = :intervalDays, " +
+            "reminderMinuteOfDay = :minuteOfDay WHERE word = :word",
+    )
+    suspend fun updateReminder(word: String, intervalDays: Long?, minuteOfDay: Int?)
 
     @Upsert
     suspend fun upsert(entity: SavedWordEntity)

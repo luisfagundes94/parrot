@@ -6,6 +6,7 @@ internal sealed interface WordDetailEffect : UiEffect {
     data object NavigateBack : WordDetailEffect
     data class NavigateToReminderSettings(
         val word: String,
+        val partOfSpeech: String,
         val description: String
     ) : WordDetailEffect
 }

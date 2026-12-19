@@ -8,6 +8,11 @@ class Navigator(val state: NavigationState) {
         else state.currentStack.add(key)
     }
 
+    fun goToRoot() {
+        val stack = state.currentStack
+        while (stack.size > 1) stack.removeLastOrNull()
+    }
+
     fun goBack() {
         val stack = state.currentStack
         when {

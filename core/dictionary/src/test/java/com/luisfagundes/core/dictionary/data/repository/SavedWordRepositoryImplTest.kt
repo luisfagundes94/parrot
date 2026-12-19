@@ -3,6 +3,7 @@ package com.luisfagundes.core.dictionary.data.repository
 import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -17,6 +19,7 @@ internal class SavedWordRepositoryImplTest {
 
     private val dao = FakeSavedWordDao()
     private var now = 1L
+    private val reminder = WordReminder(intervalDays = 7, minuteOfDay = 9 * 60)
     private val repository = SavedWordRepositoryImpl(dao, clock = { now })
 
     @Test
@@ -28,7 +31,7 @@ internal class SavedWordRepositoryImplTest {
             listOf(SavedWord("serendipity", "noun", "A happy accident.")),
             repository.observeSavedWords().first(),
         )
-        assertTrue(repository.observeIsSaved("SERENDIPITY").first())
+        assertTrue(repository.observeSavedWord("SERENDIPITY").first() != null)
     }
 
     @Test
@@ -37,7 +40,7 @@ internal class SavedWordRepositoryImplTest {
         now = 2L
         repository.save(SavedWord("second", "noun", "Two."))
 
-        assertEquals(listOf("second", "first"), repository.observeSavedWords().first().map { it.word })
+        assertEquals(listOf("second", "first"), repository.observeSavedWords().first().map { it.text })
     }
 
     @Test
@@ -59,7 +62,7 @@ internal class SavedWordRepositoryImplTest {
 
         assertTrue(result.isSuccess)
         assertTrue(repository.observeSavedWords().first().isEmpty())
-        assertFalse(repository.observeIsSaved("word").first())
+        assertNull(repository.observeSavedWord("word").first())
     }
 
     @Test
@@ -71,6 +74,57 @@ internal class SavedWordRepositoryImplTest {
 
         assertTrue(result.isSuccess)
         assertTrue(repository.observeSavedWords().first().isEmpty())
+    }
+
+    @Test
+    fun `setReminder saves an unsaved word with its reminder`() = runTest {
+        // When
+        val result = repository.setReminder(SavedWord(" Word ", "noun", "x"), reminder)
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals(
+            SavedWord("word", "noun", "x", reminder),
+            repository.getSavedWord("WORD").getOrThrow(),
+        )
+    }
+
+    @Test
+    fun `setReminder keeps the data of an already saved word`() = runTest {
+        // Given
+        repository.save(SavedWord("word", "noun", "Original."))
+
+        // When
+        repository.setReminder(SavedWord("word", "verb", "Other."), reminder)
+
+        // Then
+        assertEquals(
+            SavedWord("word", "noun", "Original.", reminder),
+            repository.getSavedWord("word").getOrThrow(),
+        )
+    }
+
+    @Test
+    fun `clearReminder removes the reminder and keeps the word`() = runTest {
+        // Given
+        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+
+        // When
+        repository.clearReminder(" Word ")
+
+        // Then
+        assertEquals(SavedWord("word", "noun", "x"), repository.getSavedWord("word").getOrThrow())
+    }
+
+    @Test
+    fun `reminder operations report dao failures`() = runTest {
+        // Given
+        dao.failure = IllegalStateException("disk full")
+
+        // When / Then
+        assertTrue(repository.getSavedWord("word").isFailure)
+        assertTrue(repository.setReminder(SavedWord("word", "noun", "x"), reminder).isFailure)
+        assertTrue(repository.clearReminder("word").isFailure)
     }
 
     @Test
@@ -90,8 +144,26 @@ private class FakeSavedWordDao : SavedWordDao {
     override fun observeAll(): Flow<List<SavedWordEntity>> =
         entities.map { list -> list.sortedByDescending { it.savedAtMillis } }
 
-    override fun observeIsSaved(word: String): Flow<Boolean> =
-        entities.map { list -> list.any { it.word == word } }
+    override fun observe(word: String): Flow<SavedWordEntity?> =
+        entities.map { list -> list.find { it.word == word } }
+
+    override suspend fun get(word: String): SavedWordEntity? {
+        failure?.let { throw it }
+        return entities.value.find { it.word == word }
+    }
+
+    override suspend fun insertIfAbsent(entity: SavedWordEntity) {
+        failure?.let { throw it }
+        if (entities.value.none { it.word == entity.word }) entities.value += entity
+    }
+
+    override suspend fun updateReminder(word: String, intervalDays: Long?, minuteOfDay: Int?) {
+        failure?.let { throw it }
+        entities.value = entities.value.map {
+            if (it.word != word) return@map it
+            it.copy(reminderIntervalDays = intervalDays, reminderMinuteOfDay = minuteOfDay)
+        }
+    }
 
     override suspend fun upsert(entity: SavedWordEntity) {
         failure?.let { throw it }

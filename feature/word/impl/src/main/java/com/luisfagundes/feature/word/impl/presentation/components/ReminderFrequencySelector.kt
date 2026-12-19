@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.feature.word.impl.domain.ReminderFrequency
+import com.luisfagundes.feature.word.impl.domain.model.ReminderFrequency
 import com.luisfagundes.feature.word.impl.presentation.tools.toLabel
 
 @Composable

@@ -1,8 +1,9 @@
 package com.luisfagundes.feature.word.impl.presentation.state
 
 import com.luisfagundes.core.common.presentation.arch.state.UiState
-import com.luisfagundes.feature.word.impl.domain.ReminderFrequency
+import com.luisfagundes.feature.word.impl.domain.model.ReminderFrequency
 import java.time.LocalTime
+import java.time.ZonedDateTime
 
 internal sealed interface WordReminderSettingsState : UiState {
     data object Loading : WordReminderSettingsState
@@ -11,6 +12,8 @@ internal sealed interface WordReminderSettingsState : UiState {
         val word: String,
         val description: String,
         val selectedTime: LocalTime? = null,
-        val selectedFrequency: ReminderFrequency? = null
+        val selectedFrequency: ReminderFrequency? = null,
+        val hasReminder: Boolean = false,
+        val nextReminder: ZonedDateTime? = null
     ) : WordReminderSettingsState
 }

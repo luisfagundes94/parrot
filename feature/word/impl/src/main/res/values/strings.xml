@@ -20,9 +20,21 @@
     <string name="time">Time</string>
     <string name="next_reminder">Next reminder</string>
     <string name="next_reminder_daily_description">Every day. Best while you are still learning a word.</string>
+    <string name="next_reminder_weekly_description">Every week. Good for words you are getting used to.</string>
+    <string name="next_reminder_monthly_description">Every 30 days. Good for keeping a word you already know.</string>
+    <string name="next_reminder_date">%1$s at %2$s</string>
     <string name="set_reminder">Save reminder</string>
     <string name="save_reminder">Save reminder</string>
     <string name="select_time">Select time</string>
     <string name="cancel">Cancel</string>
     <string name="ok">ok</string>
+    <string name="word_reminders">Word reminders</string>
+    <string name="notification_permission_title">Notifications are off</string>
+    <string name="notification_permission_message">Allow notifications in the app settings to receive your word reminders.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="i_learned_it">I learned it</string>
+    <string name="active_reminder">Reminder: %1$s at %2$s</string>
+    <string name="reminder_set_message">Reminder set: %1$s at %2$s</string>
+    <string name="reminder_turned_off_message">Reminder turned off</string>
+    <string name="turn_off_reminder">Turn off reminder</string>
 </resources>
