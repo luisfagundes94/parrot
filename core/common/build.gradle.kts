@@ -41,23 +41,13 @@ dependencies {
     ksp(libs.hilt.compiler)
     ksp(libs.kotlinx.metadata.jvm)
 
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-
     // Lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-
-    // DataStore
-    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
-
-    // Navigation
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     // Testing
     testImplementation(libs.kotlinx.coroutines.test)
