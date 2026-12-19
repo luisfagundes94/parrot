@@ -276,7 +276,10 @@ private fun WordReminderSettingsContent(
                 onClick = { sendEvent(WordReminderSettingsEvent.OnTurnOffReminderClick) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.turn_off_reminder))
+                Text(
+                    text = stringResource(R.string.turn_off_reminder),
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
         }
     }
