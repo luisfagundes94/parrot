@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,12 +69,14 @@ internal fun WordReminderSettingsScreen(
         else showPermissionDenied = true
     }
 
+    val resources = LocalResources.current
+
     CollectUiEffects(viewModel.uiEffect) { effect ->
         when (effect) {
             is WordReminderSettingsEffect.NavigateBack -> onNavigateBack()
             is WordReminderSettingsEffect.ReminderSaved -> {
                 showMessage(
-                    context.getString(
+                    resources.getString(
                         R.string.reminder_set_message,
                         effect.reminder.frequency.toLabel(context),
                         effect.reminder.time.toDisplayText(context)
@@ -82,7 +85,7 @@ internal fun WordReminderSettingsScreen(
                 onReminderSaved()
             }
             is WordReminderSettingsEffect.ReminderTurnedOff -> {
-                showMessage(context.getString(R.string.reminder_turned_off_message))
+                showMessage(resources.getString(R.string.reminder_turned_off_message))
                 onNavigateBack()
             }
         }
