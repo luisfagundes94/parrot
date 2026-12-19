@@ -14,5 +14,5 @@ internal class FakeDictionaryRepository : DictionaryRepository {
         return result
     }
 
-    override suspend fun getRecentlyLookedUpWords(): Flow<List<WordEntry>?> = emptyFlow()
+    override fun getRecentlyLookedUpWords(): Flow<List<WordEntry>> = emptyFlow()
 }

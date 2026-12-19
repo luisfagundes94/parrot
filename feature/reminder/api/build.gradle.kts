@@ -26,7 +26,7 @@ android {
 
 dependencies {
     // Core
-    implementation(project(":core:dictionary"))
+    implementation(project(":core:dictionary:api"))
 
     // Desugaring
     coreLibraryDesugaring(libs.desugar.jdk.libs)

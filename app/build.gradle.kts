@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:navigation"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:dictionary:impl"))
 
     // Feature
     implementation(project(":feature:search:api"))

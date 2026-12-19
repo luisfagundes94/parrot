@@ -31,7 +31,8 @@ include(":app")
 include(":core:common")
 include(":core:navigation")
 include(":core:designsystem")
-include(":core:dictionary")
+include(":core:dictionary:api")
+include(":core:dictionary:impl")
 
 // Feature
 include(":feature:search:api")

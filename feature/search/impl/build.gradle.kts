@@ -42,7 +42,7 @@ dependencies {
 
     // Core
     implementation(project(":core:common"))
-    implementation(project(":core:dictionary"))
+    implementation(project(":core:dictionary:api"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
 

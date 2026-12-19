@@ -43,11 +43,7 @@ internal class SearchViewModel @Inject constructor(
                 setState { SearchState.Error(errorMessage) }
             }
             .collect { words ->
-                if (words.isNullOrEmpty()) {
-                    setStateOf<SearchState.Content> { it.copy(recentlyLookedUpWords = emptyList()) }
-                } else {
-                    setStateOf<SearchState.Content> { it.copy(recentlyLookedUpWords = words) }
-                }
+                setStateOf<SearchState.Content> { it.copy(recentlyLookedUpWords = words) }
             }
     }
 

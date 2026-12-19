@@ -75,7 +75,7 @@ internal class DictionaryRepositoryImpl(
             throw error
         }
 
-    override suspend fun getRecentlyLookedUpWords(): Flow<List<WordEntry>?> =
+    override fun getRecentlyLookedUpWords(): Flow<List<WordEntry>> =
         dao.getRecentlyLookedUpWords()
             .map { cached ->
                 cached.mapNotNull { entity ->

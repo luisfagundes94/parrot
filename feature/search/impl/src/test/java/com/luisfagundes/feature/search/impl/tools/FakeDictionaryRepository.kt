@@ -9,5 +9,5 @@ internal class FakeDictionaryRepository : DictionaryRepository {
     override suspend fun search(word: String): Result<List<WordEntry>> =
         Result.success(emptyList())
 
-    override suspend fun getRecentlyLookedUpWords(): Flow<List<WordEntry>?> = emptyFlow()
+    override fun getRecentlyLookedUpWords(): Flow<List<WordEntry>> = emptyFlow()
 }

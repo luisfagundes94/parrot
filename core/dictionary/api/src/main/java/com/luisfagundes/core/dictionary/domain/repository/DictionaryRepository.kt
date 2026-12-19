@@ -9,5 +9,5 @@ interface DictionaryRepository {
      * [com.luisfagundes.core.dictionary.domain.model.WordNotFoundException] when it has no entries.
      */
     suspend fun search(word: String): Result<List<WordEntry>>
-    suspend fun getRecentlyLookedUpWords(): Flow<List<WordEntry>?>
+    fun getRecentlyLookedUpWords(): Flow<List<WordEntry>>
 }

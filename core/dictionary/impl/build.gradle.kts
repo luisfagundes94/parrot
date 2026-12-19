@@ -34,6 +34,7 @@ android {
 dependencies {
     // Core
     implementation(project(":core:common"))
+    api(project(":core:dictionary:api"))
 
     // Hilt
     implementation(libs.hilt.android)
