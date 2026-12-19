@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file is the quick-reference guide for agents and contributors working in the Honeybee repository. Detailed guidance is grouped by topic under [`docs/`](docs/).
+This file is the quick-reference guide for agents and contributors working in the Parrot repository. Detailed guidance is grouped by topic under [`.agents/skills/`](.agents/skills).
 Keep work scoped: repository-wide searches, tests and builds are expensive.
 
 ## Architecture and Engineering Rules
@@ -8,7 +8,7 @@ Keep work scoped: repository-wide searches, tests and builds are expensive.
 - Use Kotlin.
 - Preserve Clean Architecture boundaries: Presentation may depend on Domain; Data implements Domain
   contracts; Domain must not depend on Android or Data. Repository interfaces belong to Domain and
-  implementations do Data.
+  implementations to Data.
 - Use MVI for new compose flows.
 - New screens use compose and MaterialTheme; do not add XML for new screens. Use MaterialTheme
   components and tokens.
@@ -27,6 +27,20 @@ Keep work scoped: repository-wide searches, tests and builds are expensive.
   established event/effect pattern for one-off actions.
 - Add or update tests for changed behavior, including relevant failure paths and state transitions.
 - Don't create comments unless necessary (to document something relevant)
+
+## Modules
+
+- `:app` wires everything together. It is the only module that depends on `:core:dictionary:impl`.
+- `:core:dictionary:api` is pure Kotlin: dictionary models and repository interfaces. It must not
+  depend on Android.
+- `:core:dictionary:impl` holds Room, Retrofit and the Hilt bindings.
+- `:core:common`, `:core:designsystem` and `:core:navigation` are shared by features.
+- `:feature:<name>:api` exposes navigation keys and contracts other features need.
+- `:feature:<name>:impl` holds the feature itself. An `impl` must never depend on another `impl`.
+- Code used by more than one feature belongs in a `core` module or in the owning feature `api`.
+- Module setup comes from the convention plugins in `build-logic`: `parrot.android.library`,
+  `parrot.android.compose`, `parrot.android.feature` (for feature `impl` modules) and
+  `parrot.jvm.library`.
 
 ## Working in this repo
 
@@ -51,7 +65,7 @@ Adapt task names to the module type and build variant.
 ./gradlew :<module>:check
 
 # App integration builds, only when necessary
-./gradle :app:assembleDebug --no-daemon -q
+./gradlew :app:assembleDebug --no-daemon -q
 ```
 
 ## Commits
