@@ -10,6 +10,8 @@ import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import com.luisfagundes.feature.word.impl.R
+import com.luisfagundes.feature.word.impl.domain.model.toReminder
+import com.luisfagundes.feature.word.impl.domain.schedule.ReminderScheduler
 import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
@@ -26,6 +28,7 @@ internal class WordDetailViewModel @Inject constructor(
     private val repository: DictionaryRepository,
     private val savedWordRepository: SavedWordRepository,
     private val wordSpeaker: WordSpeaker,
+    private val reminderScheduler: ReminderScheduler,
     private val resourceProvider: ResourceProvider
 ) : ViewModel<WordDetailState, WordDetailEvent, WordDetailEffect>(
     initialState = WordDetailState.Loading
@@ -40,9 +43,7 @@ internal class WordDetailViewModel @Inject constructor(
             is WordDetailEvent.OnLoad -> load(event.word)
             is WordDetailEvent.OnBookmarkClick -> toggleBookmark()
             is WordDetailEvent.OnPlayAudioClick -> togglePlayback()
-            is WordDetailEvent.OnSetReminderClick -> sendEffect {
-                WordDetailEffect.NavigateToReminderSettings(event.word, event.meaning)
-            }
+            is WordDetailEvent.OnSetReminderClick -> openReminderSettings()
             is WordDetailEvent.OnBackClick -> sendEffect {
                 WordDetailEffect.NavigateBack
             }
@@ -66,7 +67,7 @@ internal class WordDetailViewModel @Inject constructor(
                     } else {
                         val content = entries.toContent()
                         setState { content }
-                        observeBookmark(content.word)
+                        observeSavedWord(content.word)
                     }
                 }
                 .onFailure { error ->
@@ -90,13 +91,18 @@ internal class WordDetailViewModel @Inject constructor(
 
     // The saved collection is the source of truth: the flag follows it, including removals made
     // from the saved screen.
-    private fun observeBookmark(word: String) {
+    private fun observeSavedWord(word: String) {
         bookmarkJob?.cancel()
         bookmarkJob = viewModelScope.launch {
-            savedWordRepository.observeIsSaved(word)
+            savedWordRepository.observeSavedWord(word)
                 .catch { /* The word stays readable; the bookmark just keeps its last known value. */ }
-                .collect { isSaved ->
-                    setStateOf<WordDetailState.Content> { it.copy(isBookmarked = isSaved) }
+                .collect { saved ->
+                    setStateOf<WordDetailState.Content> {
+                        it.copy(
+                            isBookmarked = saved != null,
+                            reminder = saved?.reminder?.toReminder()
+                        )
+                    }
                 }
         }
     }
@@ -107,9 +113,22 @@ internal class WordDetailViewModel @Inject constructor(
             // A failed write leaves the collection untouched, so the observed flag stays truthful.
             if (content.isBookmarked) {
                 savedWordRepository.remove(content.word)
+                    .onSuccess { reminderScheduler.cancel(content.word) }
             } else {
                 savedWordRepository.save(content.toSavedWord())
             }
+        }
+    }
+
+    private fun openReminderSettings() {
+        val content = getCurrentState() as? WordDetailState.Content ?: return
+        val meaning = content.meanings.firstOrNull() ?: return
+        sendEffect {
+            WordDetailEffect.NavigateToReminderSettings(
+                word = content.word,
+                partOfSpeech = meaning.partOfSpeech,
+                description = meaning.definition
+            )
         }
     }
 
@@ -137,7 +156,7 @@ internal class WordDetailViewModel @Inject constructor(
     private fun WordDetailState.Content.toSavedWord(): SavedWord {
         val meaning = meanings.firstOrNull()
         return SavedWord(
-            word = word,
+            text = word,
             partOfSpeech = meaning?.partOfSpeech.orEmpty(),
             definition = meaning?.definition.orEmpty(),
         )

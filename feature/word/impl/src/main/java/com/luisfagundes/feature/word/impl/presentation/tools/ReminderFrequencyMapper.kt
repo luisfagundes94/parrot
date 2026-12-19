@@ -2,7 +2,7 @@ package com.luisfagundes.feature.word.impl.presentation.tools
 
 import android.content.Context
 import com.luisfagundes.feature.word.impl.R
-import com.luisfagundes.feature.word.impl.domain.ReminderFrequency
+import com.luisfagundes.feature.word.impl.domain.model.ReminderFrequency
 
 internal fun ReminderFrequency.toLabel(context: Context): String {
     return when (this) {

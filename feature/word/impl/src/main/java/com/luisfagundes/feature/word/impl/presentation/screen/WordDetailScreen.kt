@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -36,13 +37,15 @@ import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
 import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi
 import com.luisfagundes.feature.word.impl.presentation.state.WordDetailState
+import com.luisfagundes.feature.word.impl.presentation.tools.toDisplayText
+import com.luisfagundes.feature.word.impl.presentation.tools.toLabel
 import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordDetailViewModel
 
 @Composable
 internal fun WordDetailScreen(
     word: String,
     onNavigateBack: () -> Unit,
-    onNavigateToReminderSettings: (word: String, description: String) -> Unit,
+    onNavigateToReminderSettings: (word: String, partOfSpeech: String, description: String) -> Unit,
     viewModel: WordDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,7 +58,11 @@ internal fun WordDetailScreen(
         when (effect) {
             is WordDetailEffect.NavigateBack -> onNavigateBack()
             is WordDetailEffect.NavigateToReminderSettings ->
-                onNavigateToReminderSettings(effect.word, effect.description)
+                onNavigateToReminderSettings(
+                    effect.word,
+                    effect.partOfSpeech,
+                    effect.description
+                )
         }
     }
 
@@ -170,17 +177,14 @@ private fun WordDetailContent(
             }
         }
         ParrotButton(
-            text = stringResource(R.string.set_a_reminder),
-            onClick = {
-                state.meanings.firstOrNull()?.let { meaning ->
-                    sendEvent(
-                        WordDetailEvent.OnSetReminderClick(
-                            word = state.word,
-                            meaning = meaning.definition
-                        )
-                    )
-                }
-            },
+            text = state.reminder?.let { reminder ->
+                stringResource(
+                    R.string.active_reminder,
+                    reminder.frequency.toLabel(LocalContext.current),
+                    reminder.time.toDisplayText(LocalContext.current)
+                )
+            } ?: stringResource(R.string.set_a_reminder),
+            onClick = { sendEvent(WordDetailEvent.OnSetReminderClick) },
             enabled = state.meanings.isNotEmpty(),
             modifier = Modifier
                 .fillMaxWidth()

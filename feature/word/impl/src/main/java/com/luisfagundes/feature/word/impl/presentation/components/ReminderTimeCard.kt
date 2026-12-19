@@ -26,11 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.word.impl.R
+import com.luisfagundes.feature.word.impl.presentation.tools.toDisplayText
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
-private const val TIME_PATTERN_24_HOUR = "HH:mm"
-private const val TIME_PATTERN_12_HOUR = "h:mm a"
 private val DefaultReminderTime: LocalTime = LocalTime.of(9, 0)
 
 @Composable
@@ -41,7 +39,8 @@ internal fun ReminderTimeCard(
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val time = selectedTime ?: DefaultReminderTime
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
 
     ElevatedCard(
         onClick = { showDialog = true },
@@ -55,11 +54,7 @@ internal fun ReminderTimeCard(
             Text(text = stringResource(R.string.time))
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = time.format(
-                    DateTimeFormatter.ofPattern(
-                        if (is24Hour) TIME_PATTERN_24_HOUR else TIME_PATTERN_12_HOUR
-                    )
-                ),
+                text = time.toDisplayText(context),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.End
             )

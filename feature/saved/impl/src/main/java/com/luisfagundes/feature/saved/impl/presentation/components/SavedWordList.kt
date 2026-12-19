@@ -41,11 +41,11 @@ internal fun SavedWordList(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(modifier = modifier) {
-        items(items = words, key = { it.word }) { word ->
+        items(items = words, key = { it.text }) { word ->
             SwipeToDeleteWordItem(
                 savedWord = word,
-                onClick = { onWordClick(word.word) },
-                onDelete = { onDeleteWord(word.word) },
+                onClick = { onWordClick(word.text) },
+                onDelete = { onDeleteWord(word.text) },
                 modifier = Modifier.animateItem()
             )
         }
@@ -112,7 +112,7 @@ private fun SavedWordItem(
         ListItem(
             headlineContent = {
                 Text(
-                    text = savedWord.word,
+                    text = savedWord.text,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )

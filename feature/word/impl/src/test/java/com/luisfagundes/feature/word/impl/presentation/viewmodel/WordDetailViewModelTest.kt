@@ -6,15 +6,20 @@ import com.luisfagundes.core.dictionary.domain.model.Meaning
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
 import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
+import com.luisfagundes.core.dictionary.domain.model.WordReminder
+import com.luisfagundes.feature.word.impl.domain.model.Reminder
+import com.luisfagundes.feature.word.impl.domain.model.ReminderFrequency
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
 import com.luisfagundes.feature.word.impl.presentation.state.MeaningUi
 import com.luisfagundes.feature.word.impl.presentation.state.WordDetailState
 import com.luisfagundes.feature.word.impl.tools.FakeDictionaryRepository
+import com.luisfagundes.feature.word.impl.tools.FakeReminderScheduler
 import com.luisfagundes.feature.word.impl.tools.FakeResourceProvider
 import com.luisfagundes.feature.word.impl.tools.FakeSavedWordRepository
 import com.luisfagundes.feature.word.impl.tools.FakeWordSpeaker
 import com.luisfagundes.feature.word.impl.tools.MainDispatcherExtension
+import java.time.LocalTime
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
@@ -31,10 +36,12 @@ internal class WordDetailViewModelTest {
     private val repository = FakeDictionaryRepository()
     private val savedWordRepository = FakeSavedWordRepository()
     private val wordSpeaker = FakeWordSpeaker()
+    private val reminderScheduler = FakeReminderScheduler()
     private val viewModel = WordDetailViewModel(
         repository,
         savedWordRepository,
         wordSpeaker,
+        reminderScheduler,
         FakeResourceProvider()
     )
 
@@ -272,10 +279,40 @@ internal class WordDetailViewModelTest {
     }
 
     @Test
-    fun `OnSetReminderClick navigates to reminder settings`() = runTestWithEffect(
-        event = WordDetailEvent.OnSetReminderClick("serendipity", "First definition."),
-        expected = WordDetailEffect.NavigateToReminderSettings("serendipity", "First definition.")
-    )
+    fun `OnSetReminderClick navigates to reminder settings`() {
+        loadWord()
+
+        runTestWithEffect(
+            event = WordDetailEvent.OnSetReminderClick,
+            expected = WordDetailEffect.NavigateToReminderSettings(
+                "serendipity", "noun", "First definition."
+            )
+        )
+    }
+
+    @Test
+    fun `shows the active reminder of the word`() {
+        savedWordRepository.words.value = listOf(
+            SavedWord("serendipity", "noun", "x", WordReminder(1, 540))
+        )
+
+        loadWord()
+
+        assertEquals(
+            Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)),
+            (viewModel.uiState.value as WordDetailState.Content).reminder
+        )
+    }
+
+    @Test
+    fun `removing the bookmark cancels the reminder`() {
+        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+        loadWord()
+
+        viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
+
+        assertEquals(listOf("serendipity"), reminderScheduler.cancelled)
+    }
 
     @Test
     fun `OnBackClick navigates back`() = runTestWithEffect(

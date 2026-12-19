@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [CachedWordEntity::class, SavedWordEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 internal abstract class DictionaryDatabase : RoomDatabase() {
@@ -16,6 +16,13 @@ internal abstract class DictionaryDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "dictionary.db"
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `reminderIntervalDays` INTEGER")
+                db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `reminderMinuteOfDay` INTEGER")
+            }
+        }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {

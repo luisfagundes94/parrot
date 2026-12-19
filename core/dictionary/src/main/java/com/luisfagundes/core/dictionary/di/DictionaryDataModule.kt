@@ -46,7 +46,7 @@ internal object DictionaryDataProvidesModule {
     @Singleton
     fun provideDictionaryDatabase(@ApplicationContext context: Context): DictionaryDatabase =
         Room.databaseBuilder(context, DictionaryDatabase::class.java, DictionaryDatabase.NAME)
-            .addMigrations(DictionaryDatabase.MIGRATION_1_2)
+            .addMigrations(DictionaryDatabase.MIGRATION_1_2, DictionaryDatabase.MIGRATION_2_3)
             .build()
 
     @Provides

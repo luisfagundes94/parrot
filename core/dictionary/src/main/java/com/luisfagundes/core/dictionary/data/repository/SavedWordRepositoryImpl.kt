@@ -5,6 +5,7 @@ import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.data.local.toDomain
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.WordReminder
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import java.util.Locale
 import javax.inject.Inject
@@ -22,17 +23,15 @@ internal class SavedWordRepositoryImpl(
     override fun observeSavedWords(): Flow<List<SavedWord>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override fun observeIsSaved(word: String): Flow<Boolean> = dao.observeIsSaved(word.normalized())
+    override fun observeSavedWord(word: String): Flow<SavedWord?> =
+        dao.observe(word.normalized()).map { it?.toDomain() }
+
+    override suspend fun getSavedWord(word: String): Result<SavedWord?> = safeRunCatching {
+        dao.get(word.normalized())?.toDomain()
+    }
 
     override suspend fun save(word: SavedWord): Result<Unit> = safeRunCatching {
-        dao.upsert(
-            SavedWordEntity(
-                word = word.word.normalized(),
-                partOfSpeech = word.partOfSpeech,
-                definition = word.definition,
-                savedAtMillis = clock(),
-            ),
-        )
+        dao.upsert(word.toEntity())
     }
 
     override suspend fun remove(word: String): Result<Unit> = safeRunCatching {
@@ -42,6 +41,27 @@ internal class SavedWordRepositoryImpl(
     override suspend fun removeAll(): Result<Unit> = safeRunCatching {
         dao.deleteAll()
     }
+
+    override suspend fun setReminder(word: SavedWord, reminder: WordReminder): Result<Unit> =
+        safeRunCatching {
+            dao.insertIfAbsent(word.toEntity())
+            dao.updateReminder(
+                word = word.text.normalized(),
+                intervalDays = reminder.intervalDays,
+                minuteOfDay = reminder.minuteOfDay,
+            )
+        }
+
+    override suspend fun clearReminder(word: String): Result<Unit> = safeRunCatching {
+        dao.updateReminder(word.normalized(), intervalDays = null, minuteOfDay = null)
+    }
+
+    private fun SavedWord.toEntity() = SavedWordEntity(
+        word = text.normalized(),
+        partOfSpeech = partOfSpeech,
+        definition = definition,
+        savedAtMillis = clock(),
+    )
 
     private fun String.normalized() = trim().lowercase(Locale.ROOT)
 }
