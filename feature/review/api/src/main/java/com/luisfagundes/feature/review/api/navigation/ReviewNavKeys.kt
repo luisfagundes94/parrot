@@ -5,3 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data object ReviewNavKey : NavKey
+
+@Serializable
+data object ReviewSessionNavKey : NavKey

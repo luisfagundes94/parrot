@@ -1,6 +1,6 @@
 package com.luisfagundes.feature.word.impl.tools
 
-import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
+import com.luisfagundes.core.common.speech.WordSpeaker
 import kotlinx.coroutines.CompletableDeferred
 
 internal class FakeWordSpeaker : WordSpeaker {

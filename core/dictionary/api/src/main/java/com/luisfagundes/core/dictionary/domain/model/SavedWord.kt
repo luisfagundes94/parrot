@@ -5,4 +5,5 @@ data class SavedWord(
     val partOfSpeech: String,
     val definition: String,
     val reminder: Reminder? = null,
+    val example: String? = null,
 )

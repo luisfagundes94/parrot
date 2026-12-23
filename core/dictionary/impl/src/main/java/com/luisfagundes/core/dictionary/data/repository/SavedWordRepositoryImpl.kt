@@ -66,6 +66,7 @@ internal class SavedWordRepositoryImpl(
         partOfSpeech = partOfSpeech,
         definition = definition,
         savedAtMillis = clock(),
+        example = example,
     )
 
     private fun String.normalized() = trim().lowercase(Locale.ROOT)

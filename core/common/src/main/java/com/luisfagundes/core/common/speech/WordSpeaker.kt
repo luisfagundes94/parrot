@@ -1,6 +1,6 @@
-package com.luisfagundes.feature.word.impl.domain.speech
+package com.luisfagundes.core.common.speech
 
-internal interface WordSpeaker {
+interface WordSpeaker {
     /**
      * Pronounces [word] and suspends until it has been spoken. Cancelling the calling coroutine
      * stops the speech. Fails when no speech engine or English voice is available.
