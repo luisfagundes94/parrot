@@ -1,29 +1,29 @@
 package com.luisfagundes.feature.saved.impl.tools
 
 import com.luisfagundes.core.dictionary.domain.model.Reminder
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 internal class FakeSavedWordRepository : SavedWordRepository {
-    val words = MutableStateFlow<List<SavedWord>>(emptyList())
+    val words = MutableStateFlow<List<Word>>(emptyList())
     var failure: Throwable? = null
     var observeFailure: Throwable? = null
 
-    override fun observeSavedWords(): Flow<List<SavedWord>> =
+    override fun observeSavedWords(): Flow<List<Word>> =
         observeFailure?.let { error -> kotlinx.coroutines.flow.flow { throw error } } ?: words
 
-    override fun observeSavedWord(word: String): Flow<SavedWord?> =
+    override fun observeSavedWord(word: String): Flow<Word?> =
         words.map { list -> list.find { it.text == word } }
 
-    override suspend fun getSavedWord(word: String): Result<SavedWord?> {
+    override suspend fun getSavedWord(word: String): Result<Word?> {
         failure?.let { return Result.failure(it) }
         return Result.success(words.value.find { it.text == word })
     }
 
-    override suspend fun save(word: SavedWord): Result<Unit> {
+    override suspend fun save(word: Word): Result<Unit> {
         failure?.let { return Result.failure(it) }
         words.value = words.value.filterNot { it.text == word.text } + word
         return Result.success(Unit)
@@ -41,7 +41,7 @@ internal class FakeSavedWordRepository : SavedWordRepository {
         return Result.success(Unit)
     }
 
-    override suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit> {
+    override suspend fun saveWithReminder(word: Word, reminder: Reminder): Result<Unit> {
         failure?.let { return Result.failure(it) }
         val saved = words.value.find { it.text == word.text } ?: word
         words.value = words.value.filterNot { it.text == word.text } + saved.copy(reminder = reminder)

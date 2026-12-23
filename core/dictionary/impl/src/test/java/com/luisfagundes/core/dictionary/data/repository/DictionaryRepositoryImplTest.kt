@@ -55,8 +55,8 @@ internal class DictionaryRepositoryImplTest {
 
         val result = repository.search("  hello ")
 
-        val entry = result.getOrThrow().single()
-        assertEquals("hello", entry.word)
+        val entry = result.getOrThrow()
+        assertEquals("hello", entry.text)
         assertEquals("/həˈloʊ/", entry.phonetic)
         assertEquals("https://audio/hello.mp3", entry.audioUrl)
         assertEquals("interjection", entry.meanings.single().partOfSpeech)
@@ -76,9 +76,36 @@ internal class DictionaryRepositoryImplTest {
                 .build(),
         )
 
-        val entry = repository.search("x").getOrThrow().single()
+        val entry = repository.search("x").getOrThrow()
 
         assertEquals("https://ssl.gstatic.com/x.mp3", entry.audioUrl)
+    }
+
+    @Test
+    fun `search merges the entries of a word`() = runTest {
+        server.enqueue(
+            MockResponse.Builder().code(200)
+                .body(
+                    """[{"word":"x","meanings":[{"partOfSpeech":"noun"}]},""" +
+                        """{"word":"x","phonetic":"/x/","meanings":[{"partOfSpeech":"verb"}]}]""",
+                )
+                .build(),
+        )
+
+        val word = repository.search("x").getOrThrow()
+
+        assertEquals("/x/", word.phonetic)
+        assertEquals(listOf("noun", "verb"), word.meanings.map { it.partOfSpeech })
+    }
+
+    @Test
+    fun `search treats an empty response as not found`() = runTest {
+        server.enqueue(MockResponse.Builder().code(200).body("[]").build())
+
+        val result = repository.search("x")
+
+        assertInstanceOf(WordNotFoundException::class.java, result.exceptionOrNull())
+        assertTrue(dao.store.isEmpty())
     }
 
     @Test
@@ -120,7 +147,7 @@ internal class DictionaryRepositoryImplTest {
                 .build(),
         )
 
-        val entry = repository.search("x").getOrThrow().single()
+        val entry = repository.search("x").getOrThrow()
 
         assertNull(entry.phonetic)
         assertNull(entry.audioUrl)
@@ -142,7 +169,7 @@ internal class DictionaryRepositoryImplTest {
 
         val second = repository.search("HELLO").getOrThrow()
 
-        assertEquals("hello", second.single().word)
+        assertEquals("hello", second.text)
         assertEquals(1, server.requestCount)
     }
 
@@ -154,7 +181,7 @@ internal class DictionaryRepositoryImplTest {
 
         val result = repository.search("hello")
 
-        assertEquals("hello", result.getOrThrow().single().word)
+        assertEquals("hello", result.getOrThrow().text)
     }
 
     @Test
@@ -183,7 +210,7 @@ internal class DictionaryRepositoryImplTest {
 
         val result = repository.search("hello")
 
-        assertEquals("hello", result.getOrThrow().single().word)
+        assertEquals("hello", result.getOrThrow().text)
     }
 
     @Test

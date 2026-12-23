@@ -1,8 +1,9 @@
 package com.luisfagundes.feature.reminder.impl.domain.usecase
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.reminder.impl.tools.FakeReminderScheduler
 import com.luisfagundes.feature.reminder.impl.tools.FakeSavedWordRepository
 import java.time.LocalTime
@@ -16,8 +17,8 @@ internal class DeleteAllRemindersUseCaseTest {
     private val repository = FakeSavedWordRepository()
     private val scheduler = FakeReminderScheduler()
     private val deleteAllReminders = DeleteAllRemindersUseCase(repository, scheduler)
-    private val reminded = SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
-    private val bookmarked = SavedWord("resilient", "adjective", "y")
+    private val reminded = fakeWord.copy(reminder = Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
+    private val bookmarked = fakeWord.copy(text = "resilient")
 
     @Test
     fun `clears reminders, keeps the words and cancels their work`() = runTest {

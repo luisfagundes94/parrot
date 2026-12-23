@@ -1,12 +1,15 @@
 package com.luisfagundes.core.dictionary.data.repository
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
 import com.luisfagundes.core.dictionary.data.local.ReviewDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.data.local.SavedWordWithReview
 import com.luisfagundes.core.dictionary.data.local.WordReviewEntity
 import com.luisfagundes.core.dictionary.domain.model.ReviewProgress
 import com.luisfagundes.core.dictionary.domain.model.ReviewWord
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +39,12 @@ internal class ReviewRepositoryImplTest {
 
         // When & Then
         assertEquals(
-            listOf(ReviewWord(SavedWord("word", "noun", "x", example = "A word."))),
+            listOf(ReviewWord(
+                    fakeWord.copy(
+                        text = "word",
+                        chosen = ChosenDefinition("noun", Definition("x", "A word.")),
+                    ),
+                )),
             repository.observeReviewWords().first(),
         )
     }

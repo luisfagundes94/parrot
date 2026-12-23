@@ -1,6 +1,9 @@
 package com.luisfagundes.feature.review.impl.domain.usecase
 
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
+import com.luisfagundes.core.dictionary.domain.model.Word
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -46,5 +49,8 @@ internal class BuildRecallPromptUseCaseTest {
         text: String,
         definition: String = "A meaning.",
         example: String? = null,
-    ) = SavedWord(text, "noun", definition, example = example)
+    ) = fakeWord.copy(
+        text = text,
+        chosen = ChosenDefinition("noun", Definition(definition, example)),
+    )
 }

@@ -1,7 +1,8 @@
 package com.luisfagundes.feature.saved.impl.presentation.viewmodel
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
 import app.cash.turbine.test
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.saved.impl.presentation.effect.SavedWordEffect
 import com.luisfagundes.feature.saved.impl.presentation.event.SavedWordEvent
 import com.luisfagundes.feature.saved.impl.presentation.state.SavedWordState
@@ -23,8 +24,8 @@ internal class SavedWordViewModelTest {
     private val repository = FakeSavedWordRepository()
     private val viewModel = SavedWordViewModel(repository, FakeResourceProvider())
 
-    private val serendipity = SavedWord("serendipity", "noun", "A happy accident.")
-    private val resilient = SavedWord("resilient", "adjective", "Able to recover.")
+    private val serendipity = fakeWord
+    private val resilient = fakeWord.copy(text = "resilient")
 
     @Test
     fun `starts in loading state`() {

@@ -31,6 +31,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     // Testing
+    testImplementation(testFixtures(project(":core:dictionary:api")))
     testImplementation(libs.junit5.jupiter.api)
     testRuntimeOnly(libs.junit5.jupiter.engine)
     testRuntimeOnly(libs.junit5.platform.launcher)

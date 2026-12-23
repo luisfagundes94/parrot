@@ -1,15 +1,17 @@
 package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
 import app.cash.turbine.test
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
+import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.reminder.api.navigation.ReminderSettingsNavKey
 import com.luisfagundes.feature.reminder.impl.domain.usecase.SetWordReminderUseCase
 import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUseCase
 import com.luisfagundes.feature.reminder.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.reminder.impl.presentation.event.WordReminderSettingsEvent
-import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 import com.luisfagundes.feature.reminder.impl.presentation.state.WordReminderSettingsState
 import com.luisfagundes.feature.reminder.impl.tools.FakeDictionaryRepository
 import com.luisfagundes.feature.reminder.impl.tools.FakeReminderScheduler
@@ -39,7 +41,8 @@ internal class WordReminderSettingsViewModelTest {
     private val scheduler = FakeReminderScheduler()
     private val repository = FakeSavedWordRepository()
     private val dictionary = FakeDictionaryRepository()
-    private val second = DefinitionUi("verb", "Second definition.")
+    private val first = ChosenDefinition("noun", Definition("First definition.", "An example."))
+    private val second = ChosenDefinition("verb", Definition("Second definition.", null))
     // Saturday, 10:00
     private val clock = Clock.fixed(Instant.parse("2026-11-07T10:00:00Z"), ZoneOffset.UTC)
     private val viewModel by lazy {
@@ -77,7 +80,7 @@ internal class WordReminderSettingsViewModelTest {
         // Then
         assertEquals(ReminderFrequency.WEEKLY, content.selectedFrequency)
         assertEquals(LocalTime.of(18, 30), content.selectedTime)
-        assertTrue(content.hasReminder)
+        assertTrue(content.word.reminder != null)
     }
 
     @Test
@@ -88,7 +91,7 @@ internal class WordReminderSettingsViewModelTest {
         // Then
         assertEquals(ReminderFrequency.DAILY, content.selectedFrequency)
         assertEquals(LocalTime.of(9, 0), content.selectedTime)
-        assertFalse(content.hasReminder)
+        assertFalse(content.word.reminder != null)
     }
 
     @Test
@@ -110,9 +113,9 @@ internal class WordReminderSettingsViewModelTest {
             )
             assertEquals(
                 listOf(
-                    SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)), "An example.", repository.words.value.single().entries)
+                    fakeWord.copy(chosen = first, reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)), meanings = meanings())
                 ),
-                repository.words.value
+                repository.words.value.map { it.copy(chosen = it.chosenOrFirst) }
             )
         }
     }
@@ -162,7 +165,7 @@ internal class WordReminderSettingsViewModelTest {
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnRetrySavingReminder)
 
         // Then
-        assertFalse(content().hasReminder)
+        assertFalse((content().word.reminder != null))
     }
 
     @Test
@@ -238,43 +241,39 @@ internal class WordReminderSettingsViewModelTest {
     @Test
     fun `offers every definition of the word`() {
         // Then
-        assertEquals(
-            listOf(DefinitionUi("noun", "First definition.", "An example."), second),
-            content().definitions
-        )
+        assertEquals(meanings(), content().word.meanings)
     }
 
     @Test
-    fun `reads the definitions of a saved word without a lookup`() {
+    fun `reads the meanings of a saved word without a lookup`() {
         // Given
-        val entries = runBlocking { dictionary.search("serendipity").getOrThrow() }
         repository.words.value = listOf(
-            SavedWord("serendipity", "verb", "Second definition.", entries = entries)
+            fakeWord.copy(chosen = second, meanings = meanings())
         )
         dictionary.failure = IllegalStateException("offline")
 
         // Then
-        assertEquals(2, content().definitions.size)
+        assertEquals(meanings(), content().word.meanings)
     }
 
     @Test
-    fun `saving an unsaved word keeps its entries`() {
+    fun `saving an unsaved word keeps its meanings`() {
         // When
         viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
 
         // Then
-        assertEquals(1, repository.words.value.single().entries.size)
+        assertEquals(meanings(), repository.words.value.single().meanings)
     }
 
     @Test
-    fun `a saved word without entries keeps its definition when the lookup fails`() {
+    fun `a saved word without details keeps its definition when the lookup fails`() {
         // Given
         givenSavedReminder()
         dictionary.failure = IllegalStateException("offline")
 
         // Then
-        assertEquals("First definition.", content().definition.text)
-        assertTrue(content().definitions.isEmpty())
+        assertEquals("First definition.", content().word.definition)
+        assertTrue(content().word.meanings.isEmpty())
     }
 
     @Test
@@ -289,10 +288,10 @@ internal class WordReminderSettingsViewModelTest {
     @Test
     fun `saved definition takes priority over the navigation key`() {
         // Given
-        repository.words.value = listOf(SavedWord("serendipity", "verb", "Second definition."))
+        repository.words.value = listOf(fakeWord.copy(chosen = second))
 
         // Then
-        assertEquals(second, content().definition)
+        assertEquals(second, content().word.chosenOrFirst)
     }
 
     @Test
@@ -328,9 +327,11 @@ internal class WordReminderSettingsViewModelTest {
 
     private fun givenSavedReminder() {
         repository.words.value = listOf(
-            SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)))
+            fakeWord.copy(chosen = first, reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)))
         )
     }
+
+    private fun meanings() = runBlocking { FakeDictionaryRepository().search("serendipity").getOrThrow().meanings }
 
     private fun content() = viewModel.uiState.value as WordReminderSettingsState.Content
 }

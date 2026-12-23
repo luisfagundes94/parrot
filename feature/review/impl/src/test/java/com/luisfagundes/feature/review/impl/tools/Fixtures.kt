@@ -1,8 +1,11 @@
 package com.luisfagundes.feature.review.impl.tools
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
 import com.luisfagundes.core.dictionary.domain.model.ReviewProgress
 import com.luisfagundes.core.dictionary.domain.model.ReviewWord
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -19,7 +22,10 @@ internal fun reviewWord(
     definition: String = "Meaning of $text.",
     example: String? = null,
 ) = ReviewWord(
-    word = SavedWord(text, "noun", definition, example = example),
+    word = fakeWord.copy(
+        text = text,
+        chosen = ChosenDefinition("noun", Definition(definition, example)),
+    ),
     progress = dueIn?.let {
         ReviewProgress(
             stability = 3.0,

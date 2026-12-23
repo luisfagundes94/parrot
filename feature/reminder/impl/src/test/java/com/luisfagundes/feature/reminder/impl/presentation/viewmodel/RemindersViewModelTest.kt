@@ -1,9 +1,10 @@
 package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
 import app.cash.turbine.test
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.reminder.impl.R
 import com.luisfagundes.feature.reminder.impl.domain.usecase.DeleteAllRemindersUseCase
 import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUseCase
@@ -45,9 +46,9 @@ internal class RemindersViewModelTest {
         resourceProvider
     )
 
-    private val later = SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 0)))
-    private val sooner = SavedWord("resilient", "adjective", "y", Reminder(ReminderFrequency.DAILY, LocalTime.of(10, 0)))
-    private val bookmarked = SavedWord("ephemeral", "adjective", "z")
+    private val later = fakeWord.copy(reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 0)))
+    private val sooner = fakeWord.copy(text = "resilient", reminder = Reminder(ReminderFrequency.DAILY, LocalTime.of(10, 0)))
+    private val bookmarked = fakeWord.copy(text = "ephemeral")
 
     @Test
     fun `starts in loading state`() {

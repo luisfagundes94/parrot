@@ -1,12 +1,12 @@
 package com.luisfagundes.feature.word.impl.presentation.viewmodel
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
 import app.cash.turbine.test
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.feature.word.impl.presentation.effect.WordDetailEffect
 import com.luisfagundes.feature.word.impl.presentation.event.WordDetailEvent
@@ -52,14 +52,9 @@ internal class WordDetailViewModelTest {
     }
 
     @Test
-    fun `OnLoad merges entries into content`() {
-        // Given two entries for the same word
-        repository.result = Result.success(
-            listOf(
-                entry(phonetic = "/ˌser/", meanings = listOf(noun)),
-                entry(phonetic = "/other/", meanings = listOf(verb)),
-            )
-        )
+    fun `OnLoad shows the word and its meanings`() {
+        // Given
+        repository.result = Result.success(entry(phonetic = "/ˌser/", meanings = listOf(noun, verb)))
 
         // When
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
@@ -74,7 +69,6 @@ internal class WordDetailViewModelTest {
                     "noun",
                     "First definition.",
                     listOf("Example one.", "Example two."),
-                    definitionExample = "Example one.",
                 ),
                 MeaningUi("verb", "To do.", emptyList()),
             ),
@@ -88,7 +82,7 @@ internal class WordDetailViewModelTest {
     fun `OnLoad drops meanings without a definition`() {
         // Given
         val empty = Meaning("adverb", listOf(Definition("  ", null)), emptyList(), emptyList())
-        repository.result = Result.success(listOf(entry(meanings = listOf(empty, noun))))
+        repository.result = Result.success(entry(meanings = listOf(empty, noun)))
 
         // When
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
@@ -119,7 +113,7 @@ internal class WordDetailViewModelTest {
         assertInstanceOf(WordDetailState.Error::class.java, viewModel.uiState.value)
 
         // When the user retries and the lookup now works
-        repository.result = Result.success(listOf(entry(meanings = listOf(noun))))
+        repository.result = Result.success(entry(meanings = listOf(noun)))
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
 
         // Then
@@ -130,7 +124,7 @@ internal class WordDetailViewModelTest {
     @Test
     fun `OnLoad with the same word does not reload content`() {
         // Given
-        repository.result = Result.success(listOf(entry(meanings = listOf(noun))))
+        repository.result = Result.success(entry(meanings = listOf(noun)))
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
         viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
 
@@ -145,7 +139,7 @@ internal class WordDetailViewModelTest {
     @Test
     fun `OnBookmarkClick toggles the bookmark`() {
         // Given
-        repository.result = Result.success(listOf(entry(meanings = listOf(noun))))
+        repository.result = Result.success(entry(meanings = listOf(noun)))
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
 
         // When
@@ -162,7 +156,7 @@ internal class WordDetailViewModelTest {
     @Test
     fun `OnLoad marks a previously saved word as bookmarked`() {
         // Given
-        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+        savedWordRepository.words.value = listOf(fakeWord)
 
         // When
         loadWord()
@@ -182,11 +176,11 @@ internal class WordDetailViewModelTest {
         // Then
         assertEquals(
             listOf(
-                SavedWord("serendipity", "noun", "First definition.", example = "Example one.")
+                listOf("serendipity", "noun", "First definition.", "Example one.")
             ),
-            savedWordRepository.words.value.map { it.copy(entries = emptyList()) }
+            savedWordRepository.words.value.map { listOf(it.text, it.partOfSpeech, it.definition, it.example) }
         )
-        assertTrue(savedWordRepository.words.value.single().entries.isNotEmpty())
+        assertEquals(listOf(noun), savedWordRepository.words.value.single().meanings)
 
         // When
         viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
@@ -198,7 +192,7 @@ internal class WordDetailViewModelTest {
     @Test
     fun `bookmark follows removals made elsewhere`() {
         // Given a saved word that is then deleted from the saved screen
-        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+        savedWordRepository.words.value = listOf(fakeWord)
         loadWord()
 
         // When
@@ -301,7 +295,7 @@ internal class WordDetailViewModelTest {
     fun `shows the active reminder of the word`() {
         // Given
         savedWordRepository.words.value = listOf(
-            SavedWord("serendipity", "noun", "x", Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
+            fakeWord.copy(reminder = Reminder(ReminderFrequency.DAILY, LocalTime.of(9, 0)))
         )
 
         // When
@@ -317,7 +311,7 @@ internal class WordDetailViewModelTest {
     @Test
     fun `removing the bookmark cancels the reminder`() {
         // Given
-        savedWordRepository.words.value = listOf(SavedWord("serendipity", "noun", "x"))
+        savedWordRepository.words.value = listOf(fakeWord)
         loadWord()
 
         // When
@@ -347,14 +341,14 @@ internal class WordDetailViewModelTest {
     }
 
     private fun loadWord() {
-        repository.result = Result.success(listOf(entry(meanings = listOf(noun))))
+        repository.result = Result.success(entry(meanings = listOf(noun)))
         viewModel.dispatchEvent(WordDetailEvent.OnLoad("serendipity"))
     }
 
     private fun entry(
         phonetic: String? = null,
         meanings: List<Meaning>,
-    ) = WordEntry("serendipity", phonetic, audioUrl = null, meanings = meanings)
+    ) = Word("serendipity", phonetic, meanings = meanings)
 
     private val noun = Meaning(
         partOfSpeech = "noun",

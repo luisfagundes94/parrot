@@ -1,13 +1,14 @@
 package com.luisfagundes.core.dictionary.data.repository
 
+import com.luisfagundes.core.dictionary.domain.model.fakeWord
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
 import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,45 +29,42 @@ internal class SavedWordRepositoryImplTest {
     private val reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 30))
     private val repository = SavedWordRepositoryImpl(dao, Json, clock = { now })
 
-    private val entries = listOf(
-        WordEntry(
-            word = "word",
-            phonetic = "/wɜːd/",
-            audioUrl = "https://example.com/word.mp3",
-            meanings = listOf(
-                Meaning("noun", listOf(Definition("x", "A word.")), listOf("term"), emptyList()),
-            ),
-        ),
+    private val word = fakeWord.copy(text = "word")
+    private val otherDefinition = ChosenDefinition("verb", Definition("Other.", "New."))
+    private val meanings = listOf(
+        Meaning("noun", listOf(Definition("x", "A word.")), listOf("term"), emptyList()),
     )
+    private val detailed = word.copy(meanings = meanings)
+        .copy(phonetic = "/wɜːd/", audioUrl = "https://example.com/word.mp3")
 
     @Test
     fun `save keeps everything of the word`() = runTest {
         // When
-        repository.save(SavedWord("word", "noun", "x", entries = entries))
+        repository.save(detailed)
 
         // Then
-        assertEquals(entries, repository.getSavedWord("word").getOrThrow()?.entries)
+        assertEquals(detailed, repository.getSavedWord("word").getOrThrow())
     }
 
     @Test
-    fun `setReminder without entries keeps the stored ones`() = runTest {
+    fun `saveWithReminder without meanings keeps the stored ones`() = runTest {
         // Given
-        repository.save(SavedWord("word", "noun", "x", entries = entries))
+        repository.save(detailed)
 
         // When
-        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+        repository.saveWithReminder(word, reminder)
 
         // Then
-        assertEquals(entries, repository.getSavedWord("word").getOrThrow()?.entries)
+        assertEquals(meanings, repository.getSavedWord("word").getOrThrow()?.meanings)
     }
 
     @Test
     fun `save stores the word normalized and exposes it as saved`() = runTest {
-        val result = repository.save(SavedWord("  Serendipity ", "noun", "A happy accident."))
+        val result = repository.save(fakeWord.copy(text = "  Serendipity "))
 
         assertTrue(result.isSuccess)
         assertEquals(
-            listOf(SavedWord("serendipity", "noun", "A happy accident.")),
+            listOf(fakeWord),
             repository.observeSavedWords().first(),
         )
         assertTrue(repository.observeSavedWord("SERENDIPITY").first() != null)
@@ -75,35 +73,35 @@ internal class SavedWordRepositoryImplTest {
     @Test
     fun `save keeps the example sentence`() = runTest {
         // When
-        repository.save(SavedWord("word", "noun", "x", example = "A word."))
+        repository.save(word.copy(chosen = otherDefinition))
 
         // Then
-        assertEquals("A word.", repository.getSavedWord("word").getOrThrow()?.example)
+        assertEquals("New.", repository.getSavedWord("word").getOrThrow()?.example)
     }
 
     @Test
     fun `observeSavedWords lists the most recently saved word first`() = runTest {
-        repository.save(SavedWord("first", "noun", "One."))
+        repository.save(fakeWord.copy(text = "first"))
         now = 2L
-        repository.save(SavedWord("second", "noun", "Two."))
+        repository.save(fakeWord.copy(text = "second"))
 
         assertEquals(listOf("second", "first"), repository.observeSavedWords().first().map { it.text })
     }
 
     @Test
     fun `saving the same word twice keeps a single entry`() = runTest {
-        repository.save(SavedWord("word", "noun", "Old."))
-        repository.save(SavedWord("Word", "noun", "New."))
+        repository.save(word)
+        repository.save(word.copy(text = "Word", chosen = otherDefinition))
 
         assertEquals(
-            listOf(SavedWord("word", "noun", "New.")),
+            listOf(word.copy(chosen = otherDefinition)),
             repository.observeSavedWords().first(),
         )
     }
 
     @Test
     fun `remove deletes the word`() = runTest {
-        repository.save(SavedWord("word", "noun", "A unit of language."))
+        repository.save(word)
 
         val result = repository.remove(" Word ")
 
@@ -114,8 +112,8 @@ internal class SavedWordRepositoryImplTest {
 
     @Test
     fun `removeAll deletes every word`() = runTest {
-        repository.save(SavedWord("first", "noun", "One."))
-        repository.save(SavedWord("second", "noun", "Two."))
+        repository.save(fakeWord.copy(text = "first"))
+        repository.save(fakeWord.copy(text = "second"))
 
         val result = repository.removeAll()
 
@@ -124,22 +122,22 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
-    fun `setReminder saves an unsaved word with its reminder`() = runTest {
+    fun `saveWithReminder saves an unsaved word with its reminder`() = runTest {
         // When
-        val result = repository.setReminder(SavedWord(" Word ", "noun", "x"), reminder)
+        val result = repository.saveWithReminder(word.copy(text = " Word "), reminder)
 
         // Then
         assertTrue(result.isSuccess)
         assertEquals(
-            SavedWord("word", "noun", "x", reminder),
+            word.copy(reminder = reminder),
             repository.getSavedWord("WORD").getOrThrow(),
         )
     }
 
     @Test
-    fun `setReminder stores the reminder as interval and minute of day`() = runTest {
+    fun `saveWithReminder stores the reminder as interval and minute of day`() = runTest {
         // When
-        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+        repository.saveWithReminder(word, reminder)
 
         // Then
         val entity = dao.get("word")
@@ -150,7 +148,7 @@ internal class SavedWordRepositoryImplTest {
     @Test
     fun `an unknown stored interval reads as no reminder`() = runTest {
         // Given
-        repository.save(SavedWord("word", "noun", "x"))
+        repository.save(word)
         dao.updateReminder("word", intervalDays = 3, minuteOfDay = 9 * 60)
 
         // When / Then
@@ -158,16 +156,16 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
-    fun `setReminder replaces the definition of an already saved word`() = runTest {
+    fun `saveWithReminder replaces the definition of an already saved word`() = runTest {
         // Given
-        repository.save(SavedWord("word", "noun", "Original.", example = "Old."))
+        repository.save(word)
 
         // When
-        repository.setReminder(SavedWord("word", "verb", "Other.", example = "New."), reminder)
+        repository.saveWithReminder(word.copy(chosen = otherDefinition), reminder)
 
         // Then
         assertEquals(
-            SavedWord("word", "verb", "Other.", reminder, "New."),
+            word.copy(chosen = otherDefinition, reminder = reminder),
             repository.getSavedWord("word").getOrThrow(),
         )
     }
@@ -175,20 +173,20 @@ internal class SavedWordRepositoryImplTest {
     @Test
     fun `clearReminder removes the reminder and keeps the word`() = runTest {
         // Given
-        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+        repository.saveWithReminder(word, reminder)
 
         // When
         repository.clearReminder(" Word ")
 
         // Then
-        assertEquals(SavedWord("word", "noun", "x"), repository.getSavedWord("word").getOrThrow())
+        assertEquals(word, repository.getSavedWord("word").getOrThrow())
     }
 
     @Test
     fun `clearAllReminders removes every reminder and keeps the words`() = runTest {
         // Given
-        repository.setReminder(SavedWord("first", "noun", "One."), reminder)
-        repository.setReminder(SavedWord("second", "noun", "Two."), reminder)
+        repository.saveWithReminder(fakeWord.copy(text = "first"), reminder)
+        repository.saveWithReminder(fakeWord.copy(text = "second"), reminder)
 
         // When
         val result = repository.clearAllReminders()
@@ -207,7 +205,7 @@ internal class SavedWordRepositoryImplTest {
 
         // When / Then
         assertTrue(repository.getSavedWord("word").isFailure)
-        assertTrue(repository.setReminder(SavedWord("word", "noun", "x"), reminder).isFailure)
+        assertTrue(repository.saveWithReminder(word, reminder).isFailure)
         assertTrue(repository.clearReminder("word").isFailure)
         assertTrue(repository.clearAllReminders().isFailure)
     }
@@ -216,7 +214,7 @@ internal class SavedWordRepositoryImplTest {
     fun `save and remove report dao failures`() = runTest {
         dao.failure = IllegalStateException("disk full")
 
-        assertTrue(repository.save(SavedWord("word", "noun", "x")).isFailure)
+        assertTrue(repository.save(word).isFailure)
         assertTrue(repository.remove("word").isFailure)
         assertTrue(repository.removeAll().isFailure)
     }
