@@ -43,11 +43,7 @@ internal class RemindersViewModel @Inject constructor(
         when (event) {
             is RemindersEvent.OnLoad -> observeReminders()
             is RemindersEvent.OnReminderClick -> sendEffect {
-                RemindersEffect.NavigateToReminderSettings(
-                    word = event.reminder.word,
-                    partOfSpeech = event.reminder.partOfSpeech,
-                    description = event.reminder.definition
-                )
+                RemindersEffect.NavigateToReminderSettings(event.reminder.word)
             }
             is RemindersEvent.OnDeleteReminder -> deleteReminder(event.word)
             is RemindersEvent.OnDeleteAllReminders -> deleteAll()

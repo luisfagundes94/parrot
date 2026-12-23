@@ -13,6 +13,7 @@ interface SavedWordRepository {
     suspend fun remove(word: String): Result<Unit>
     suspend fun removeAll(): Result<Unit>
 
+    /** Saves [word] if needed, replacing its definition, and stores [reminder] for it. */
     suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit>
     suspend fun clearReminder(word: String): Result<Unit>
     suspend fun clearAllReminders(): Result<Unit>

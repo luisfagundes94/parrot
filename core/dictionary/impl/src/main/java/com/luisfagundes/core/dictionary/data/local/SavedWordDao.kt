@@ -28,6 +28,18 @@ internal interface SavedWordDao {
     )
     suspend fun updateReminder(word: String, intervalDays: Long?, minuteOfDay: Int?)
 
+    @Query(
+        "UPDATE saved_words SET partOfSpeech = :partOfSpeech, definition = :definition, " +
+            "example = :example, entriesJson = COALESCE(:entriesJson, entriesJson) WHERE word = :word",
+    )
+    suspend fun updateDefinition(
+        word: String,
+        partOfSpeech: String,
+        definition: String,
+        example: String?,
+        entriesJson: String?,
+    )
+
     @Query("UPDATE saved_words SET reminderIntervalDays = NULL, reminderMinuteOfDay = NULL")
     suspend fun clearAllReminders()
 

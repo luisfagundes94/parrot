@@ -24,6 +24,8 @@
     <string name="reminder_set_message">Reminder set: %1$s at %2$s</string>
     <string name="reminder_turned_off_message">Reminder turned off</string>
     <string name="turn_off_reminder">Turn off reminder</string>
+    <string name="change_definition">Choose another meaning</string>
+    <string name="choose_definition">Choose a meaning</string>
     <string name="reminders_title">Reminders</string>
     <plurals name="reminders_count">
         <item quantity="one">%1$d reminder</item>

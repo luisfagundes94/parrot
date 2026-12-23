@@ -2,10 +2,15 @@ package com.luisfagundes.core.dictionary.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.luisfagundes.core.common.tools.safeRunCatching
+import com.luisfagundes.core.dictionary.data.model.toDomain
+import com.luisfagundes.core.dictionary.data.model.toResponse
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import java.time.LocalTime
+import kotlinx.serialization.json.Json
 
 /** A word the user bookmarked, keyed by the normalized (trimmed, lowercase) word. */
 @Entity(tableName = "saved_words")
@@ -17,6 +22,7 @@ internal data class SavedWordEntity(
     val reminderIntervalDays: Long? = null,
     val reminderMinuteOfDay: Int? = null,
     val example: String? = null,
+    val entriesJson: String? = null,
 )
 
 internal fun SavedWordEntity.toDomain() = SavedWord(
@@ -26,6 +32,19 @@ internal fun SavedWordEntity.toDomain() = SavedWord(
     reminder = toReminder(),
     example = example,
 )
+
+// Unreadable details must not hide the saved word itself.
+private fun SavedWordEntity.decodeEntries(json: Json): List<WordEntry> {
+    val stored = entriesJson ?: return emptyList()
+    return safeRunCatching {
+        json.decodeFromString(entriesSerializer, stored).map { it.toDomain() }
+    }.getOrDefault(emptyList())
+}
+
+internal fun List<WordEntry>.toEntriesJson(json: Json): String? =
+    if (isEmpty()) null else json.encodeToString(entriesSerializer, map { it.toResponse() })
+
+internal fun SavedWordEntity.toDomain(json: Json) = toDomain().copy(entries = decodeEntries(json))
 
 private const val MINUTES_PER_HOUR = 60
 

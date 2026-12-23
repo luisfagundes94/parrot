@@ -7,8 +7,4 @@ import kotlinx.serialization.Serializable
 data object RemindersNavKey : NavKey
 
 @Serializable
-data class ReminderSettingsNavKey(
-    val word: String,
-    val partOfSpeech: String,
-    val description: String
-) : NavKey
+data class ReminderSettingsNavKey(val word: String) : NavKey

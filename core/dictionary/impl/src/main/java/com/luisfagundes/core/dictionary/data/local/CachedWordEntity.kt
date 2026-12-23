@@ -16,7 +16,7 @@ internal data class CachedWordEntity(
     val cachedAtMillis: Long,
 )
 
-private val entriesSerializer = ListSerializer(WordEntryResponse.serializer())
+internal val entriesSerializer = ListSerializer(WordEntryResponse.serializer())
 
 /** Decodes the cached API response into domain entries. Throws if the JSON is malformed. */
 internal fun CachedWordEntity.toDomain(json: Json): List<WordEntry> =

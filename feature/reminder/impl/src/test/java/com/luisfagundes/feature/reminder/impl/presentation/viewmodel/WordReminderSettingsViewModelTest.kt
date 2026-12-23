@@ -9,7 +9,9 @@ import com.luisfagundes.feature.reminder.impl.domain.usecase.SetWordReminderUseC
 import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUseCase
 import com.luisfagundes.feature.reminder.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.reminder.impl.presentation.event.WordReminderSettingsEvent
+import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 import com.luisfagundes.feature.reminder.impl.presentation.state.WordReminderSettingsState
+import com.luisfagundes.feature.reminder.impl.tools.FakeDictionaryRepository
 import com.luisfagundes.feature.reminder.impl.tools.FakeReminderScheduler
 import com.luisfagundes.feature.reminder.impl.tools.FakeResourceProvider
 import com.luisfagundes.feature.reminder.impl.tools.FakeSavedWordRepository
@@ -18,6 +20,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -35,12 +38,15 @@ internal class WordReminderSettingsViewModelTest {
 
     private val scheduler = FakeReminderScheduler()
     private val repository = FakeSavedWordRepository()
+    private val dictionary = FakeDictionaryRepository()
+    private val second = DefinitionUi("verb", "Second definition.")
     // Saturday, 10:00
     private val clock = Clock.fixed(Instant.parse("2026-11-07T10:00:00Z"), ZoneOffset.UTC)
     private val viewModel by lazy {
         WordReminderSettingsViewModel(
-            ReminderSettingsNavKey("serendipity", "noun", "First definition."),
+            ReminderSettingsNavKey("serendipity"),
             repository,
+            dictionary,
             SetWordReminderUseCase(repository, scheduler),
             StopWordReminderUseCase(repository, scheduler),
             scheduler,
@@ -104,7 +110,7 @@ internal class WordReminderSettingsViewModelTest {
             )
             assertEquals(
                 listOf(
-                    SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)))
+                    SavedWord("serendipity", "noun", "First definition.", Reminder(ReminderFrequency.WEEKLY, LocalTime.of(18, 30)), "An example.", repository.words.value.single().entries)
                 ),
                 repository.words.value
             )
@@ -227,6 +233,95 @@ internal class WordReminderSettingsViewModelTest {
             assertEquals(WordReminderSettingsEffect.ReminderSaved(reminder), awaitItem())
             assertTrue(scheduler.scheduled.isEmpty())
         }
+    }
+
+    @Test
+    fun `offers every definition of the word`() {
+        // Then
+        assertEquals(
+            listOf(DefinitionUi("noun", "First definition.", "An example."), second),
+            content().definitions
+        )
+    }
+
+    @Test
+    fun `reads the definitions of a saved word without a lookup`() {
+        // Given
+        val entries = runBlocking { dictionary.search("serendipity").getOrThrow() }
+        repository.words.value = listOf(
+            SavedWord("serendipity", "verb", "Second definition.", entries = entries)
+        )
+        dictionary.failure = IllegalStateException("offline")
+
+        // Then
+        assertEquals(2, content().definitions.size)
+    }
+
+    @Test
+    fun `saving an unsaved word keeps its entries`() {
+        // When
+        viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
+
+        // Then
+        assertEquals(1, repository.words.value.single().entries.size)
+    }
+
+    @Test
+    fun `a saved word without entries keeps its definition when the lookup fails`() {
+        // Given
+        givenSavedReminder()
+        dictionary.failure = IllegalStateException("offline")
+
+        // Then
+        assertEquals("First definition.", content().definition.text)
+        assertTrue(content().definitions.isEmpty())
+    }
+
+    @Test
+    fun `an unsaved word that cannot be looked up shows an error`() {
+        // Given
+        dictionary.failure = IllegalStateException("offline")
+
+        // Then
+        assertInstanceOf(WordReminderSettingsState.Error::class.java, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `saved definition takes priority over the navigation key`() {
+        // Given
+        repository.words.value = listOf(SavedWord("serendipity", "verb", "Second definition."))
+
+        // Then
+        assertEquals(second, content().definition)
+    }
+
+    @Test
+    fun `OnSaveReminderClick stores the chosen definition`() {
+        // Given
+        viewModel.dispatchEvent(WordReminderSettingsEvent.OnDefinitionSelected(second))
+
+        // When
+        viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
+
+        // Then
+        val saved = repository.words.value.single()
+        assertEquals("verb", saved.partOfSpeech)
+        assertEquals("Second definition.", saved.definition)
+    }
+
+    @Test
+    fun `changing only the definition keeps the scheduled run`() {
+        // Given
+        scheduler.nextRun = Instant.parse("2026-11-10T18:30:00Z")
+        givenSavedReminder()
+        viewModel.dispatchEvent(WordReminderSettingsEvent.OnDefinitionSelected(second))
+
+        // When
+        viewModel.dispatchEvent(WordReminderSettingsEvent.OnSaveReminderClick)
+
+        // Then
+        assertEquals("Second definition.", repository.words.value.single().definition)
+        assertTrue(scheduler.scheduled.isEmpty())
     }
 
     private fun at(instant: String) = Instant.parse(instant).atZone(ZoneOffset.UTC)

@@ -3,8 +3,10 @@ package com.luisfagundes.feature.word.impl.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -45,7 +47,7 @@ import com.luisfagundes.feature.word.impl.presentation.viewmodel.WordDetailViewM
 internal fun WordDetailScreen(
     word: String,
     onNavigateBack: () -> Unit,
-    onNavigateToReminderSettings: (word: String, partOfSpeech: String, description: String) -> Unit,
+    onNavigateToReminderSettings: (word: String) -> Unit,
     viewModel: WordDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,11 +60,7 @@ internal fun WordDetailScreen(
         when (effect) {
             is WordDetailEffect.NavigateBack -> onNavigateBack()
             is WordDetailEffect.NavigateToReminderSettings ->
-                onNavigateToReminderSettings(
-                    effect.word,
-                    effect.partOfSpeech,
-                    effect.description
-                )
+                onNavigateToReminderSettings(effect.word)
         }
     }
 
@@ -172,8 +170,9 @@ private fun WordDetailContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            state.meanings.forEach { meaning ->
+            state.meanings.forEachIndexed { index, meaning ->
                 MeaningSection(meaning = meaning, word = state.word)
+                Spacer(modifier.height(MaterialTheme.spacing.default))
             }
         }
         ParrotButton(

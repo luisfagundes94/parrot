@@ -20,8 +20,8 @@ internal object WordNavModule {
             WordDetailScreen(
                 word = key.word,
                 onNavigateBack = navigator::goBack,
-                onNavigateToReminderSettings = { word, partOfSpeech, description ->
-                    navigator.navigate(ReminderSettingsNavKey(word, partOfSpeech, description))
+                onNavigateToReminderSettings = { word ->
+                    navigator.navigate(ReminderSettingsNavKey(word))
                 }
             )
         }

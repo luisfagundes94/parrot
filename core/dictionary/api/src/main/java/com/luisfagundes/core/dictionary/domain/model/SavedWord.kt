@@ -6,4 +6,5 @@ data class SavedWord(
     val definition: String,
     val reminder: Reminder? = null,
     val example: String? = null,
+    val entries: List<WordEntry> = emptyList(),
 )

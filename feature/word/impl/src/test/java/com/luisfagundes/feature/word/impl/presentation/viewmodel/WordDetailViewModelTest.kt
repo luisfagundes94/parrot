@@ -184,8 +184,9 @@ internal class WordDetailViewModelTest {
             listOf(
                 SavedWord("serendipity", "noun", "First definition.", example = "Example one.")
             ),
-            savedWordRepository.words.value
+            savedWordRepository.words.value.map { it.copy(entries = emptyList()) }
         )
+        assertTrue(savedWordRepository.words.value.single().entries.isNotEmpty())
 
         // When
         viewModel.dispatchEvent(WordDetailEvent.OnBookmarkClick)
@@ -292,9 +293,7 @@ internal class WordDetailViewModelTest {
         // When / Then
         runTestWithEffect(
             event = WordDetailEvent.OnSetReminderClick,
-            expected = WordDetailEffect.NavigateToReminderSettings(
-                "serendipity", "noun", "First definition."
-            )
+            expected = WordDetailEffect.NavigateToReminderSettings("serendipity")
         )
     }
 

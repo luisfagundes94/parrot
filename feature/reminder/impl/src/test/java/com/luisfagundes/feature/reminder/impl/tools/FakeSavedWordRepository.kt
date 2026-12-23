@@ -43,8 +43,7 @@ internal class FakeSavedWordRepository : SavedWordRepository {
 
     override suspend fun setReminder(word: SavedWord, reminder: Reminder): Result<Unit> {
         failure?.let { return Result.failure(it) }
-        val saved = words.value.find { it.text == word.text } ?: word
-        words.value = words.value.filterNot { it.text == word.text } + saved.copy(reminder = reminder)
+        words.value = words.value.filterNot { it.text == word.text } + word.copy(reminder = reminder)
         return Result.success(Unit)
     }
 

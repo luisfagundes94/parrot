@@ -183,7 +183,7 @@ internal class RemindersViewModelTest {
 
             // Then
             assertEquals(
-                RemindersEffect.NavigateToReminderSettings("resilient", "adjective", "y"),
+                RemindersEffect.NavigateToReminderSettings("resilient"),
                 awaitItem()
             )
         }

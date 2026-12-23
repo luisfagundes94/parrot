@@ -33,6 +33,7 @@ internal class WordDetailViewModel @Inject constructor(
     initialState = WordDetailState.Loading
 ) {
     private var requestedWord: String? = null
+    private var loadedEntries: List<WordEntry> = emptyList()
     private var loadJob: Job? = null
     private var bookmarkJob: Job? = null
     private var playbackJob: Job? = null
@@ -64,6 +65,7 @@ internal class WordDetailViewModel @Inject constructor(
                     if (entries.isEmpty()) {
                         setState { WordDetailState.Error(notFoundMessage(word)) }
                     } else {
+                        loadedEntries = entries
                         val content = entries.toContent()
                         setState { content }
                         observeSavedWord(content.word)
@@ -121,13 +123,9 @@ internal class WordDetailViewModel @Inject constructor(
 
     private fun openReminderSettings() {
         val content = getCurrentState() as? WordDetailState.Content ?: return
-        val meaning = content.meanings.firstOrNull() ?: return
+        if (content.meanings.isEmpty()) return
         sendEffect {
-            WordDetailEffect.NavigateToReminderSettings(
-                word = content.word,
-                partOfSpeech = meaning.partOfSpeech,
-                description = meaning.definition
-            )
+            WordDetailEffect.NavigateToReminderSettings(content.word)
         }
     }
 
@@ -159,6 +157,7 @@ internal class WordDetailViewModel @Inject constructor(
             partOfSpeech = meaning?.partOfSpeech.orEmpty(),
             definition = meaning?.definition.orEmpty(),
             example = meaning?.definitionExample,
+            entries = loadedEntries,
         )
     }
 

@@ -5,12 +5,16 @@ import com.luisfagundes.core.dictionary.data.local.SavedWordEntity
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
 import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.Meaning
+import com.luisfagundes.core.dictionary.domain.model.WordEntry
 import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -22,7 +26,39 @@ internal class SavedWordRepositoryImplTest {
     private val dao = FakeSavedWordDao()
     private var now = 1L
     private val reminder = Reminder(ReminderFrequency.WEEKLY, LocalTime.of(9, 30))
-    private val repository = SavedWordRepositoryImpl(dao, clock = { now })
+    private val repository = SavedWordRepositoryImpl(dao, Json, clock = { now })
+
+    private val entries = listOf(
+        WordEntry(
+            word = "word",
+            phonetic = "/wɜːd/",
+            audioUrl = "https://example.com/word.mp3",
+            meanings = listOf(
+                Meaning("noun", listOf(Definition("x", "A word.")), listOf("term"), emptyList()),
+            ),
+        ),
+    )
+
+    @Test
+    fun `save keeps everything of the word`() = runTest {
+        // When
+        repository.save(SavedWord("word", "noun", "x", entries = entries))
+
+        // Then
+        assertEquals(entries, repository.getSavedWord("word").getOrThrow()?.entries)
+    }
+
+    @Test
+    fun `setReminder without entries keeps the stored ones`() = runTest {
+        // Given
+        repository.save(SavedWord("word", "noun", "x", entries = entries))
+
+        // When
+        repository.setReminder(SavedWord("word", "noun", "x"), reminder)
+
+        // Then
+        assertEquals(entries, repository.getSavedWord("word").getOrThrow()?.entries)
+    }
 
     @Test
     fun `save stores the word normalized and exposes it as saved`() = runTest {
@@ -122,16 +158,16 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
-    fun `setReminder keeps the data of an already saved word`() = runTest {
+    fun `setReminder replaces the definition of an already saved word`() = runTest {
         // Given
-        repository.save(SavedWord("word", "noun", "Original."))
+        repository.save(SavedWord("word", "noun", "Original.", example = "Old."))
 
         // When
-        repository.setReminder(SavedWord("word", "verb", "Other."), reminder)
+        repository.setReminder(SavedWord("word", "verb", "Other.", example = "New."), reminder)
 
         // Then
         assertEquals(
-            SavedWord("word", "noun", "Original.", reminder),
+            SavedWord("word", "verb", "Other.", reminder, "New."),
             repository.getSavedWord("word").getOrThrow(),
         )
     }
@@ -211,6 +247,25 @@ private class FakeSavedWordDao : SavedWordDao {
         entities.value = entities.value.map {
             if (it.word != word) return@map it
             it.copy(reminderIntervalDays = intervalDays, reminderMinuteOfDay = minuteOfDay)
+        }
+    }
+
+    override suspend fun updateDefinition(
+        word: String,
+        partOfSpeech: String,
+        definition: String,
+        example: String?,
+        entriesJson: String?,
+    ) {
+        failure?.let { throw it }
+        entities.value = entities.value.map {
+            if (it.word != word) return@map it
+            it.copy(
+                partOfSpeech = partOfSpeech,
+                definition = definition,
+                example = example,
+                entriesJson = entriesJson ?: it.entriesJson,
+            )
         }
     }
 

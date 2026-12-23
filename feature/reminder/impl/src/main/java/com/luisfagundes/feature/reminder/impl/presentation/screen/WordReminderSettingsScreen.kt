@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -40,12 +42,14 @@ import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.reminder.api.presentation.toDisplayText
 import com.luisfagundes.feature.reminder.api.presentation.toLabel
 import com.luisfagundes.feature.reminder.impl.R
+import com.luisfagundes.feature.reminder.impl.presentation.components.DefinitionPickerSheet
 import com.luisfagundes.feature.reminder.impl.presentation.components.NextReminderCard
 import com.luisfagundes.feature.reminder.impl.presentation.components.ReminderFrequencySelector
 import com.luisfagundes.feature.reminder.impl.presentation.components.ReminderTimeCard
 import com.luisfagundes.feature.reminder.impl.presentation.components.ReminderWordCard
 import com.luisfagundes.feature.reminder.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.reminder.impl.presentation.event.WordReminderSettingsEvent
+import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 import com.luisfagundes.feature.reminder.impl.presentation.state.WordReminderSettingsState
 import com.luisfagundes.feature.reminder.impl.presentation.tools.hasNotificationPermission
 import com.luisfagundes.feature.reminder.impl.presentation.tools.openAppNotificationSettings
@@ -160,7 +164,7 @@ internal fun WordReminderSettingsScreen(
 
             is WordReminderSettingsState.Content -> WordReminderSettingsContent(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .padding(MaterialTheme.spacing.default),
                 uiState = uiState,
                 sendEvent = sendEvent
@@ -206,50 +210,57 @@ private fun WordReminderSettingsContent(
     uiState: WordReminderSettingsState.Content,
     sendEvent: (WordReminderSettingsEvent) -> Unit
 ) {
+    var showDefinitions by rememberSaveable { mutableStateOf(false) }
+
     Column(
         modifier = modifier
     ) {
-        ReminderWordCard(
-            word = uiState.word,
-            description = uiState.description,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(
-            modifier = Modifier.height(MaterialTheme.spacing.default)
-        )
-        Text(
-            text = stringResource(R.string.how_often)
-        )
-        Spacer(
-            modifier = Modifier.height(MaterialTheme.spacing.default)
-        )
-        ReminderFrequencySelector(
-            selectedFrequency = uiState.selectedFrequency,
-            onSelect = { sendEvent(WordReminderSettingsEvent.OnFrequencySelected(it)) },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(
-            modifier = Modifier.height(MaterialTheme.spacing.default)
-        )
-        ReminderTimeCard(
-            selectedTime = uiState.selectedTime,
-            onTimeSelected = { sendEvent(WordReminderSettingsEvent.OnTimeSelected(it)) },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(
-            modifier = Modifier.height(MaterialTheme.spacing.default)
-        )
-        val nextReminder = uiState.nextReminder
-        if (nextReminder != null) {
-            NextReminderCard(
-                nextReminder = nextReminder,
-                frequency = uiState.selectedFrequency,
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            ReminderWordCard(
+                word = uiState.word,
+                definition = uiState.definition,
+                canChangeDefinition = uiState.definitions.any { !it.isSameAs(uiState.definition) },
+                onChangeDefinition = { showDefinitions = true },
                 modifier = Modifier.fillMaxWidth()
             )
+            Spacer(
+                modifier = Modifier.height(MaterialTheme.spacing.default)
+            )
+            Text(
+                text = stringResource(R.string.how_often)
+            )
+            Spacer(
+                modifier = Modifier.height(MaterialTheme.spacing.default)
+            )
+            ReminderFrequencySelector(
+                selectedFrequency = uiState.selectedFrequency,
+                onSelect = { sendEvent(WordReminderSettingsEvent.OnFrequencySelected(it)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(
+                modifier = Modifier.height(MaterialTheme.spacing.default)
+            )
+            ReminderTimeCard(
+                selectedTime = uiState.selectedTime,
+                onTimeSelected = { sendEvent(WordReminderSettingsEvent.OnTimeSelected(it)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(
+                modifier = Modifier.height(MaterialTheme.spacing.default)
+            )
+            val nextReminder = uiState.nextReminder
+            if (nextReminder != null) {
+                NextReminderCard(
+                    nextReminder = nextReminder,
+                    frequency = uiState.selectedFrequency,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
-        Spacer(
-            modifier = Modifier.weight(1f)
-        )
         ParrotButton(
             text = stringResource(R.string.save_reminder),
             onClick = { sendEvent(WordReminderSettingsEvent.OnSaveReminderClick) },
@@ -258,7 +269,7 @@ private fun WordReminderSettingsContent(
         if (uiState.hasReminder) {
             TextButton(
                 onClick = { sendEvent(WordReminderSettingsEvent.OnTurnOffReminderClick) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.default)
             ) {
                 Text(
                     text = stringResource(R.string.turn_off_reminder),
@@ -266,6 +277,18 @@ private fun WordReminderSettingsContent(
                 )
             }
         }
+    }
+
+    if (showDefinitions) {
+        DefinitionPickerSheet(
+            definitions = uiState.definitions,
+            selected = uiState.definition,
+            onSelect = {
+                sendEvent(WordReminderSettingsEvent.OnDefinitionSelected(it))
+                showDefinitions = false
+            },
+            onDismiss = { showDefinitions = false }
+        )
     }
 }
 
@@ -277,7 +300,8 @@ internal fun WordReminderSettingsContentPreview() {
             WordReminderSettingsScreen(
                 uiState = WordReminderSettingsState.Content(
                     word = "serendipity",
-                    description = "noun · the chance discovery of good things"
+                    definition = DefinitionUi("noun", "The chance discovery of good things."),
+                    hasReminder = true
                 ),
                 sendEvent = {}
             )

@@ -56,6 +56,7 @@ internal object DictionaryDataProvidesModule {
                 DictionaryDatabase.MIGRATION_1_2,
                 DictionaryDatabase.MIGRATION_2_3,
                 DictionaryDatabase.MIGRATION_3_4,
+                DictionaryDatabase.MIGRATION_4_5,
             )
             .build()
 

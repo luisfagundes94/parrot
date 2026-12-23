@@ -49,5 +49,19 @@ private fun MeaningResponse.toDomain() = Meaning(
     antonyms = antonyms,
 )
 
+internal fun WordEntry.toResponse() = WordEntryResponse(
+    word = word,
+    phonetic = phonetic,
+    phonetics = listOfNotNull(audioUrl?.let { PhoneticResponse(audio = it) }),
+    meanings = meanings.map { it.toResponse() },
+)
+
+private fun Meaning.toResponse() = MeaningResponse(
+    partOfSpeech = partOfSpeech,
+    definitions = definitions.map { DefinitionResponse(definition = it.text, example = it.example) },
+    synonyms = synonyms,
+    antonyms = antonyms,
+)
+
 /** The API sometimes returns protocol-relative audio URLs (`//host/a.mp3`), which MediaPlayer can't open. */
 private fun String.toHttpsUrl() = if (startsWith("//")) "https:$this" else this

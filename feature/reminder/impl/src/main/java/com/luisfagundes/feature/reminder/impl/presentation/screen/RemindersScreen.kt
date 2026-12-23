@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun RemindersScreen(
-    onNavigateToReminderSettings: (word: String, partOfSpeech: String, description: String) -> Unit,
+    onNavigateToReminderSettings: (word: String) -> Unit,
     viewModel: RemindersViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,11 +70,7 @@ internal fun RemindersScreen(
 
     CollectUiEffects(viewModel.uiEffect) { effect ->
         when (effect) {
-            is RemindersEffect.NavigateToReminderSettings -> onNavigateToReminderSettings(
-                effect.word,
-                effect.partOfSpeech,
-                effect.description
-            )
+            is RemindersEffect.NavigateToReminderSettings -> onNavigateToReminderSettings(effect.word)
             is RemindersEffect.ShowMessage -> coroutineScope.launch {
                 snackbarHostState.showSnackbar(effect.message)
             }

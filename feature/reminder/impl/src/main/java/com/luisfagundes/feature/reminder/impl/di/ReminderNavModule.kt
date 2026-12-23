@@ -21,8 +21,8 @@ internal object ReminderNavModule {
     fun installer(): EntryProviderInstaller = { navigator ->
         entry<RemindersNavKey> {
             RemindersScreen(
-                onNavigateToReminderSettings = { word, partOfSpeech, description ->
-                    navigator.navigate(ReminderSettingsNavKey(word, partOfSpeech, description))
+                onNavigateToReminderSettings = { word ->
+                    navigator.navigate(ReminderSettingsNavKey(word))
                 }
             )
         }

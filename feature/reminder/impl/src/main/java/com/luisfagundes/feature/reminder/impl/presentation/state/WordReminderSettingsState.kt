@@ -12,7 +12,8 @@ internal sealed interface WordReminderSettingsState : UiState {
     data class Error(val message: String) : WordReminderSettingsState
     data class Content(
         val word: String,
-        val description: String,
+        val definition: DefinitionUi,
+        val definitions: List<DefinitionUi> = emptyList(),
         val selectedTime: LocalTime = DefaultReminderTime,
         val selectedFrequency: ReminderFrequency = ReminderFrequency.DAILY,
         val hasReminder: Boolean = false,
