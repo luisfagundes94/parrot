@@ -26,6 +26,7 @@ import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.search.impl.R
+import com.luisfagundes.feature.search.impl.presentation.components.PrivacyPolicyLink
 import com.luisfagundes.feature.search.impl.presentation.components.RecentlyLookedUpWords
 import com.luisfagundes.feature.search.impl.presentation.components.WordSearchBar
 import com.luisfagundes.feature.search.impl.presentation.effect.SearchEffect
@@ -74,7 +75,7 @@ private fun SearchScreen(
             recentlyLookedUpWords = state.recentlyLookedUpWords,
             sendEvent = sendEvent,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(MaterialTheme.spacing.default)
         )
     }
@@ -125,9 +126,19 @@ private fun SearchContent(
             RecentlyLookedUpWords(
                 words = recentlyLookedUpWords,
                 onWordClick = { sendEvent(SearchEvent.OnWordClick(it)) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.default)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = MaterialTheme.spacing.default)
+            )
+        } else {
+            Spacer(
+                modifier = Modifier.weight(1f)
             )
         }
+        PrivacyPolicyLink(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
     }
 }
 
