@@ -120,7 +120,8 @@ private fun SearchContent(
         WordSearchBar(
             suggestions = suggestions,
             onQueryChange = { sendEvent(SearchEvent.OnQueryChange(it)) },
-            onSearch = { sendEvent(SearchEvent.OnSearchClick(it)) }
+            onSearch = { sendEvent(SearchEvent.OnSearchClick(it)) },
+            modifier = Modifier.fillMaxWidth()
         )
         if (recentlyLookedUpWords.isNotEmpty()) {
             RecentlyLookedUpWords(
