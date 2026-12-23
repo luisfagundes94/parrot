@@ -1,8 +1,11 @@
 package com.luisfagundes.feature.search.impl.presentation.screen
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -10,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -83,11 +87,17 @@ private fun SearchErrorContent(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = message,
+            style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
+        )
+        Spacer(
+            modifier = Modifier.height(MaterialTheme.spacing.default)
         )
         ParrotButton(
             text = stringResource(R.string.try_again),
@@ -123,11 +133,24 @@ private fun SearchContent(
 
 @Composable
 @PreviewLightDark
-private fun SearchScreenPreview() {
+private fun SearchScreenContentPreview() {
     ParrotTheme {
         Surface(Modifier.fillMaxSize()) {
             SearchScreen(
                 state = SearchState.Content(),
+                sendEvent = {}
+            )
+        }
+    }
+}
+
+@Composable
+@PreviewLightDark
+private fun SearchScreenErrorContentPreview() {
+    ParrotTheme {
+        Surface(Modifier.fillMaxSize()) {
+            SearchScreen(
+                state = SearchState.Error("ops, something went wrong"),
                 sendEvent = {}
             )
         }
