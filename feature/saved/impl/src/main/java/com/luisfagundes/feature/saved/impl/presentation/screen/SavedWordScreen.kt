@@ -39,7 +39,7 @@ import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.saved.impl.R
 import com.luisfagundes.feature.saved.impl.presentation.components.SavedWordList
 import com.luisfagundes.feature.saved.impl.presentation.effect.SavedWordEffect
@@ -243,8 +243,8 @@ private fun SavedWordScreenPreview() {
             SavedWordScreen(
                 state = SavedWordState.Content(
                     listOf(
-                        SavedWord("serendipity", "noun", "A happy discovery made by chance."),
-                        SavedWord("resilient", "adjective", "Able to recover quickly.")
+                        Word("serendipity", "noun", "A happy discovery made by chance."),
+                        Word("resilient", "adjective", "Able to recover quickly.")
                     )
                 ),
                 snackbarHostState = remember { SnackbarHostState() },

@@ -9,7 +9,7 @@ import com.luisfagundes.core.dictionary.data.local.toDomain
 import com.luisfagundes.core.dictionary.data.model.WordEntryResponse
 import com.luisfagundes.core.dictionary.data.model.toDomain
 import com.luisfagundes.core.dictionary.data.remote.DictionaryApi
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import java.net.HttpURLConnection
@@ -45,29 +45,30 @@ internal class DictionaryRepositoryImpl(
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ) : this(api, dao, json, ioDispatcher, System::currentTimeMillis)
 
-    override suspend fun search(word: String): Result<List<WordEntry>> {
+    override suspend fun search(word: String): Result<Word> {
         val query = word.trim()
         if (query.isEmpty()) return Result.failure(WordNotFoundException(word))
         val key = query.lowercase(Locale.ROOT)
 
         return withContext(ioDispatcher) {
             // A broken cache must not block a lookup; fall through to the network.
-            val cached = safeRunCatching { dao.getByQuery(key)?.decode() }.getOrNull()
+            val cached = safeRunCatching { dao.getByQuery(key)?.decode()?.toDomain() }.getOrNull()
             if (cached != null) {
                 safeRunCatching { dao.touch(key, clock()) }
-                Result.success(cached.map { it.toDomain() })
+                Result.success(cached)
             } else {
                 fetchAndCache(query, key)
             }
         }
     }
 
-    private suspend fun fetchAndCache(query: String, key: String): Result<List<WordEntry>> =
+    private suspend fun fetchAndCache(query: String, key: String): Result<Word> =
         safeRunCatching {
             val entries = api.getEntries(query)
+            if (entries.isEmpty()) throw WordNotFoundException(query)
             // A failing cache write must not fail a lookup that already succeeded.
             safeRunCatching { dao.upsertKeepingNewest(entries.toEntity(key)) }
-            entries.map { it.toDomain() }
+            entries.toDomain()
         }.recoverCatching { error ->
             if (error is HttpException && error.code() == HttpURLConnection.HTTP_NOT_FOUND) {
                 throw WordNotFoundException(query)
@@ -75,11 +76,11 @@ internal class DictionaryRepositoryImpl(
             throw error
         }
 
-    override fun getRecentlyLookedUpWords(): Flow<List<WordEntry>> =
+    override fun getRecentlyLookedUpWords(): Flow<List<Word>> =
         dao.getRecentlyLookedUpWords()
             .map { cached ->
                 cached.mapNotNull { entity ->
-                    safeRunCatching { entity.toDomain(json).firstOrNull() }.getOrNull()
+                    safeRunCatching { entity.toDomain(json) }.getOrNull()
                 }
             }
             .flowOn(ioDispatcher)

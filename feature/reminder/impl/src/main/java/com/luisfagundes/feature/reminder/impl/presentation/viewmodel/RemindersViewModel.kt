@@ -3,7 +3,7 @@ package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.tools.ResourceProvider
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import com.luisfagundes.feature.reminder.api.schedule.ReminderScheduler
 import com.luisfagundes.feature.reminder.impl.R
@@ -67,7 +67,7 @@ internal class RemindersViewModel @Inject constructor(
         }
     }
 
-    private fun List<SavedWord>.toReminders(): Flow<List<WordReminderUi>> {
+    private fun List<Word>.toReminders(): Flow<List<WordReminderUi>> {
         val reminders = mapNotNull { it.toReminderFlow() }
         if (reminders.isEmpty()) return flowOf(emptyList())
         return combine(reminders) { items ->
@@ -76,7 +76,7 @@ internal class RemindersViewModel @Inject constructor(
         }
     }
 
-    private fun SavedWord.toReminderFlow(): Flow<WordReminderUi>? {
+    private fun Word.toReminderFlow(): Flow<WordReminderUi>? {
         val reminder = reminder ?: return null
         return scheduler.observeNextRun(text).map { nextRun ->
             WordReminderUi(

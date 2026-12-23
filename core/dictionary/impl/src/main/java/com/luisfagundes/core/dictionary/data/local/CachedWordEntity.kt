@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.luisfagundes.core.dictionary.data.model.WordEntryResponse
 import com.luisfagundes.core.dictionary.data.model.toDomain
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -18,6 +18,5 @@ internal data class CachedWordEntity(
 
 internal val entriesSerializer = ListSerializer(WordEntryResponse.serializer())
 
-/** Decodes the cached API response into domain entries. Throws if the JSON is malformed. */
-internal fun CachedWordEntity.toDomain(json: Json): List<WordEntry> =
-    json.decodeFromString(entriesSerializer, entriesJson).map { it.toDomain() }
+internal fun CachedWordEntity.toDomain(json: Json): Word =
+    json.decodeFromString(entriesSerializer, entriesJson).toDomain()

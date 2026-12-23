@@ -30,12 +30,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.saved.impl.R
 
 @Composable
 internal fun SavedWordList(
-    words: List<SavedWord>,
+    words: List<Word>,
     onWordClick: (String) -> Unit,
     onDeleteWord: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -54,7 +54,7 @@ internal fun SavedWordList(
 
 @Composable
 private fun SwipeToDeleteWordItem(
-    savedWord: SavedWord,
+    savedWord: Word,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
@@ -100,7 +100,7 @@ private fun DeleteBackground(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SavedWordItem(
-    savedWord: SavedWord,
+    savedWord: Word,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -143,9 +143,9 @@ private fun SavedWordListPreview() {
         Surface {
             SavedWordList(
                 words = listOf(
-                    SavedWord("serendipity", "noun", "A happy discovery made by chance."),
-                    SavedWord("resilient", "adjective", "Able to recover quickly."),
-                    SavedWord("ephemeral", "", ""),
+                    Word("serendipity", "noun", "A happy discovery made by chance."),
+                    Word("resilient", "adjective", "Able to recover quickly."),
+                    Word("ephemeral", "", ""),
                 ),
                 onWordClick = {},
                 onDeleteWord = {}

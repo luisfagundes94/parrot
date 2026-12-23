@@ -13,40 +13,44 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.luisfagundes.core.designsystem.ui.theme.spacing
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.reminder.impl.R
-import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 
 @Composable
 internal fun ReminderWordCard(
-    word: String,
-    definition: DefinitionUi,
-    canChangeDefinition: Boolean,
+    word: Word,
     onChangeDefinition: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     ElevatedCard(modifier = modifier) {
         Column(modifier = Modifier.padding(MaterialTheme.spacing.default)) {
             Text(
-                text = word,
+                text = word.text,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Spacer(
                 modifier = Modifier.height(MaterialTheme.spacing.small)
             )
-            if (definition.partOfSpeech.isNotBlank()) {
+            if (word.partOfSpeech.isNotBlank()) {
                 Text(
-                    text = definition.partOfSpeech,
+                    text = word.partOfSpeech,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            Text(text = definition.text)
-            if (canChangeDefinition) {
+            Text(text = word.definition)
+            if (word.hasOtherDefinitions()) {
                 TextButton(onClick = onChangeDefinition) {
                     Text(stringResource(R.string.change_definition))
                 }
             }
         }
+    }
+}
+
+private fun Word.hasOtherDefinitions() = meanings.any { meaning ->
+    meaning.definitions.any {
+        it.text.isNotBlank() && (meaning.partOfSpeech != partOfSpeech || it.text != definition)
     }
 }

@@ -2,7 +2,7 @@ package com.luisfagundes.core.dictionary.data.model
 
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -34,23 +34,33 @@ internal data class DefinitionResponse(
     @SerialName("example") val example: String? = null,
 )
 
-internal fun WordEntryResponse.toDomain() = WordEntry(
-    word = word,
-    phonetic = phonetic?.takeIf { it.isNotBlank() }
-        ?: phonetics.firstNotNullOfOrNull { it.text?.takeIf(String::isNotBlank) },
-    audioUrl = phonetics.firstNotNullOfOrNull { it.audio?.takeIf(String::isNotBlank) }?.toHttpsUrl(),
-    meanings = meanings.map { it.toDomain() },
+internal fun List<WordEntryResponse>.toDomain() = Word(
+    text = first().word,
+    phonetic = firstNotNullOfOrNull { it.phoneticText() },
+    audioUrl = firstNotNullOfOrNull { it.audio() },
+    meanings = flatMap { entry -> entry.meanings.map { it.toDomain() } },
 )
+
+private fun WordEntryResponse.phoneticText() = phonetic?.takeIf { it.isNotBlank() }
+    ?: phonetics.firstNotNullOfOrNull { it.text?.takeIf(String::isNotBlank) }
+
+private fun WordEntryResponse.audio() =
+    phonetics.firstNotNullOfOrNull { it.audio?.takeIf(String::isNotBlank) }?.toHttpsUrl()
 
 private fun MeaningResponse.toDomain() = Meaning(
     partOfSpeech = partOfSpeech,
-    definitions = definitions.map { Definition(text = it.definition, example = it.example) },
+    definitions = definitions.map {
+        Definition(text = it.definition, example = it.example?.takeIf(String::isNotBlank))
+    },
     synonyms = synonyms,
     antonyms = antonyms,
 )
 
-internal fun WordEntry.toResponse() = WordEntryResponse(
-    word = word,
+/** The API sometimes returns protocol-relative audio URLs (`//host/a.mp3`), which MediaPlayer can't open. */
+private fun String.toHttpsUrl() = if (startsWith("//")) "https:$this" else this
+
+internal fun Word.toResponse() = WordEntryResponse(
+    word = text,
     phonetic = phonetic,
     phonetics = listOfNotNull(audioUrl?.let { PhoneticResponse(audio = it) }),
     meanings = meanings.map { it.toResponse() },
@@ -62,6 +72,3 @@ private fun Meaning.toResponse() = MeaningResponse(
     synonyms = synonyms,
     antonyms = antonyms,
 )
-
-/** The API sometimes returns protocol-relative audio URLs (`//host/a.mp3`), which MediaPlayer can't open. */
-private fun String.toHttpsUrl() = if (startsWith("//")) "https:$this" else this

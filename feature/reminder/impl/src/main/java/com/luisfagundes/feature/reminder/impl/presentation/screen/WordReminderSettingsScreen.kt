@@ -39,6 +39,11 @@ import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.components.ParrotTopAppBar
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.Reminder
+import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.reminder.api.presentation.toDisplayText
 import com.luisfagundes.feature.reminder.api.presentation.toLabel
 import com.luisfagundes.feature.reminder.impl.R
@@ -49,7 +54,7 @@ import com.luisfagundes.feature.reminder.impl.presentation.components.ReminderTi
 import com.luisfagundes.feature.reminder.impl.presentation.components.ReminderWordCard
 import com.luisfagundes.feature.reminder.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.reminder.impl.presentation.event.WordReminderSettingsEvent
-import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
+import com.luisfagundes.feature.reminder.impl.presentation.state.DefaultReminderTime
 import com.luisfagundes.feature.reminder.impl.presentation.state.WordReminderSettingsState
 import com.luisfagundes.feature.reminder.impl.presentation.tools.hasNotificationPermission
 import com.luisfagundes.feature.reminder.impl.presentation.tools.openAppNotificationSettings
@@ -222,8 +227,6 @@ private fun WordReminderSettingsContent(
         ) {
             ReminderWordCard(
                 word = uiState.word,
-                definition = uiState.definition,
-                canChangeDefinition = uiState.definitions.any { !it.isSameAs(uiState.definition) },
                 onChangeDefinition = { showDefinitions = true },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -266,7 +269,7 @@ private fun WordReminderSettingsContent(
             onClick = { sendEvent(WordReminderSettingsEvent.OnSaveReminderClick) },
             modifier = Modifier.fillMaxWidth()
         )
-        if (uiState.hasReminder) {
+        if (uiState.word.reminder != null) {
             TextButton(
                 onClick = { sendEvent(WordReminderSettingsEvent.OnTurnOffReminderClick) },
                 modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.default)
@@ -281,8 +284,8 @@ private fun WordReminderSettingsContent(
 
     if (showDefinitions) {
         DefinitionPickerSheet(
-            definitions = uiState.definitions,
-            selected = uiState.definition,
+            meanings = uiState.word.meanings,
+            selected = uiState.word.chosenOrFirst,
             onSelect = {
                 sendEvent(WordReminderSettingsEvent.OnDefinitionSelected(it))
                 showDefinitions = false
@@ -299,9 +302,14 @@ internal fun WordReminderSettingsContentPreview() {
         Surface {
             WordReminderSettingsScreen(
                 uiState = WordReminderSettingsState.Content(
-                    word = "serendipity",
-                    definition = DefinitionUi("noun", "The chance discovery of good things."),
-                    hasReminder = true
+                    word = Word(
+                        text = "serendipity",
+                        chosen = ChosenDefinition(
+                            "noun",
+                            Definition("The chance discovery of good things.", null)
+                        ),
+                        reminder = Reminder(ReminderFrequency.DAILY, DefaultReminderTime)
+                    )
                 ),
                 sendEvent = {}
             )

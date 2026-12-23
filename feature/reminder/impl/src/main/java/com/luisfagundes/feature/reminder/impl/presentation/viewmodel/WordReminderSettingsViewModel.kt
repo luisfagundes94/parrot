@@ -3,10 +3,10 @@ package com.luisfagundes.feature.reminder.impl.presentation.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.tools.ResourceProvider
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.model.firstOccurrence
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
@@ -18,7 +18,6 @@ import com.luisfagundes.feature.reminder.impl.domain.usecase.StopWordReminderUse
 import com.luisfagundes.feature.reminder.impl.presentation.effect.WordReminderSettingsEffect
 import com.luisfagundes.feature.reminder.impl.presentation.event.WordReminderSettingsEvent
 import com.luisfagundes.feature.reminder.impl.presentation.state.DefaultReminderTime
-import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 import com.luisfagundes.feature.reminder.impl.presentation.state.WordReminderSettingsState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -47,8 +46,7 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
     private var activeReminder: Reminder? = null
     private var activeNextRun: ZonedDateTime? = null
     private var contentBeforeError: WordReminderSettingsState.Content? = null
-    private var savedDefinition: DefinitionUi? = null
-    private var entries: List<WordEntry> = emptyList()
+    private var savedDefinition: ChosenDefinition? = null
 
     init {
         load()
@@ -76,58 +74,48 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
         }
     }
 
-    private suspend fun showContent(word: SavedWord?) {
-        entries = word?.entries.orEmpty().ifEmpty { lookUpEntries() }
-        val definitions = entries.toDefinitions()
-        savedDefinition = word?.toDefinitionUi()
-        val definition = savedDefinition?.takeIf { it.text.isNotBlank() }
-            ?: definitions.firstOrNull()
+    private suspend fun showContent(saved: Word?) {
+        val word = saved?.takeIf { it.meanings.isNotEmpty() }
+            ?: completeFromDictionary(saved)
             ?: return showError()
-        val reminder = word?.reminder
+        savedDefinition = saved?.chosenOrFirst
+        val reminder = saved?.reminder
         val nextRun = reminder?.let { reminderScheduler.nextRun(key.word) }
         activeNextRun = nextRun?.atZone(clock.zone)
         activeReminder = reminder.takeIf { nextRun != null }
         setState {
             WordReminderSettingsState.Content(
-                word = key.word,
-                definition = definition,
-                definitions = definitions,
+                word = word,
                 selectedTime = reminder?.time ?: DefaultReminderTime,
-                selectedFrequency = reminder?.frequency ?: ReminderFrequency.DAILY,
-                hasReminder = reminder != null
+                selectedFrequency = reminder?.frequency ?: ReminderFrequency.DAILY
             ).withNextReminder()
         }
     }
 
-    // Unsaved words, and words saved before their entries were kept, are read from the dictionary.
-    private suspend fun lookUpEntries() =
-        dictionaryRepository.search(key.word).getOrDefault(emptyList())
+    private suspend fun completeFromDictionary(saved: Word?): Word? {
+        val found = dictionaryRepository.search(key.word).getOrNull() ?: return saved
+        return found.copy(text = key.word, chosen = saved?.chosen, reminder = saved?.reminder)
+    }
 
     private fun saveReminder() {
         val content = getCurrentState() as? WordReminderSettingsState.Content ?: return
         val reminder = content.selectedReminder()
         val isScheduled = reminder == activeReminder
-        val sameDefinition = savedDefinition?.isSameAs(content.definition) == true
-        if (isScheduled && sameDefinition) {
+        if (isScheduled && content.word.chosenOrFirst == savedDefinition) {
             sendEffect { WordReminderSettingsEffect.ReminderSaved(reminder) }
             return
         }
-        val word = SavedWord(
-            text = key.word,
-            partOfSpeech = content.definition.partOfSpeech,
-            definition = content.definition.text,
-            example = content.definition.example,
-            entries = entries
-        )
         write(content, WordReminderSettingsEffect.ReminderSaved(reminder)) {
-            // Rescheduling an unchanged reminder would push back its next run.
             if (isScheduled) {
-                savedWordRepository.setReminder(word, reminder)
+                saveKeepingSchedule(content.word, reminder)
             } else {
-                setWordReminder(word, reminder)
+                setWordReminder(content.word, reminder)
             }
         }
     }
+
+    private suspend fun saveKeepingSchedule(word: Word, reminder: Reminder) =
+        savedWordRepository.saveWithReminder(word, reminder)
 
     private fun turnOffReminder() {
         val content = getCurrentState() as? WordReminderSettingsState.Content ?: return
@@ -179,24 +167,11 @@ internal class WordReminderSettingsViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateDefinition(definition: DefinitionUi) {
-        setStateOf<WordReminderSettingsState.Content> { it.copy(definition = definition) }
-    }
-
-    private fun SavedWord.toDefinitionUi() = DefinitionUi(partOfSpeech, definition, example)
-
-    private fun List<WordEntry>.toDefinitions() = flatMap { it.meanings }
-        .flatMap { meaning ->
-            meaning.definitions.map {
-                DefinitionUi(
-                    partOfSpeech = meaning.partOfSpeech,
-                    text = it.text,
-                    example = it.example?.takeIf(String::isNotBlank)
-                )
-            }
+    private fun updateDefinition(definition: ChosenDefinition) {
+        setStateOf<WordReminderSettingsState.Content> {
+            it.copy(word = it.word.copy(chosen = definition))
         }
-        .filter { it.text.isNotBlank() }
-        .distinctBy { it.partOfSpeech to it.text }
+    }
 
     private fun WordReminderSettingsState.Content.selectedReminder() =
         Reminder(selectedFrequency, selectedTime)

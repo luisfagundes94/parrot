@@ -7,8 +7,9 @@ import com.luisfagundes.core.dictionary.data.model.toDomain
 import com.luisfagundes.core.dictionary.data.model.toResponse
 import com.luisfagundes.core.dictionary.domain.model.Reminder
 import com.luisfagundes.core.dictionary.domain.model.ReminderFrequency
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
+import com.luisfagundes.core.dictionary.domain.model.Definition
+import com.luisfagundes.core.dictionary.domain.model.Word
 import java.time.LocalTime
 import kotlinx.serialization.json.Json
 
@@ -25,26 +26,36 @@ internal data class SavedWordEntity(
     val entriesJson: String? = null,
 )
 
-internal fun SavedWordEntity.toDomain() = SavedWord(
+internal fun SavedWordEntity.toDomain() = Word(
     text = word,
-    partOfSpeech = partOfSpeech,
-    definition = definition,
+    chosen = toChosenDefinition(),
     reminder = toReminder(),
-    example = example,
 )
 
-// Unreadable details must not hide the saved word itself.
-private fun SavedWordEntity.decodeEntries(json: Json): List<WordEntry> {
-    val stored = entriesJson ?: return emptyList()
-    return safeRunCatching {
-        json.decodeFromString(entriesSerializer, stored).map { it.toDomain() }
-    }.getOrDefault(emptyList())
+private fun SavedWordEntity.toChosenDefinition(): ChosenDefinition? {
+    if (partOfSpeech.isBlank() && definition.isBlank()) return null
+    return ChosenDefinition(partOfSpeech, Definition(definition, example))
 }
 
-internal fun List<WordEntry>.toEntriesJson(json: Json): String? =
-    if (isEmpty()) null else json.encodeToString(entriesSerializer, map { it.toResponse() })
+private fun SavedWordEntity.decodeDetailsOrNull(json: Json): Word? {
+    val stored = entriesJson ?: return null
+    return safeRunCatching {
+        json.decodeFromString(entriesSerializer, stored).toDomain()
+    }.getOrNull()
+}
 
-internal fun SavedWordEntity.toDomain(json: Json) = toDomain().copy(entries = decodeEntries(json))
+internal fun Word.toEntriesJson(json: Json): String? =
+    if (meanings.isEmpty()) null else json.encodeToString(entriesSerializer, listOf(toResponse()))
+
+internal fun SavedWordEntity.toDomain(json: Json): Word {
+    val word = toDomain()
+    val details = decodeDetailsOrNull(json) ?: return word
+    return word.copy(
+        phonetic = details.phonetic,
+        audioUrl = details.audioUrl,
+        meanings = details.meanings,
+    )
+}
 
 private const val MINUTES_PER_HOUR = 60
 

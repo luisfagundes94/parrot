@@ -22,5 +22,4 @@ internal data class MeaningUi(
     val partOfSpeech: String,
     val definition: String,
     val examples: List<String>,
-    val definitionExample: String? = null,
 )

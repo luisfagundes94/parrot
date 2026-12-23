@@ -15,15 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.luisfagundes.core.designsystem.ui.theme.spacing
+import com.luisfagundes.core.dictionary.domain.model.ChosenDefinition
+import com.luisfagundes.core.dictionary.domain.model.Meaning
 import com.luisfagundes.feature.reminder.impl.R
-import com.luisfagundes.feature.reminder.impl.presentation.state.DefinitionUi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DefinitionPickerSheet(
-    definitions: List<DefinitionUi>,
-    selected: DefinitionUi,
-    onSelect: (DefinitionUi) -> Unit,
+    meanings: List<Meaning>,
+    selected: ChosenDefinition?,
+    onSelect: (ChosenDefinition) -> Unit,
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -35,7 +36,10 @@ internal fun DefinitionPickerSheet(
                     modifier = Modifier.padding(horizontal = MaterialTheme.spacing.default)
                 )
             }
-            definitions.groupBy { it.partOfSpeech }.forEach { (partOfSpeech, group) ->
+            meanings.groupBy { it.partOfSpeech }.forEach { (partOfSpeech, group) ->
+                val definitions = group.flatMap { it.definitions }
+                    .filter { it.text.isNotBlank() }
+                    .distinctBy { it.text }
                 item {
                     Text(
                         text = partOfSpeech,
@@ -44,15 +48,16 @@ internal fun DefinitionPickerSheet(
                         modifier = Modifier.padding(MaterialTheme.spacing.default)
                     )
                 }
-                items(group) { definition ->
-                    val isSelected = definition.isSameAs(selected)
+                items(definitions) { definition ->
+                    val isSelected =
+                        partOfSpeech == selected?.partOfSpeech && definition.text == selected.definition.text
                     ListItem(
                         headlineContent = { Text(definition.text) },
                         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
                         modifier = Modifier.selectable(
                             selected = isSelected,
                             role = Role.RadioButton,
-                            onClick = { onSelect(definition) }
+                            onClick = { onSelect(ChosenDefinition(partOfSpeech, definition)) }
                         )
                     )
                 }

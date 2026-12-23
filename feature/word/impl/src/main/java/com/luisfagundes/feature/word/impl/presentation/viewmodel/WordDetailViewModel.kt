@@ -5,8 +5,7 @@ import com.luisfagundes.core.common.presentation.arch.viewmodel.ViewModel
 import com.luisfagundes.core.common.speech.WordSpeaker
 import com.luisfagundes.core.common.tools.ResourceProvider
 import com.luisfagundes.core.dictionary.domain.model.Meaning
-import com.luisfagundes.core.dictionary.domain.model.SavedWord
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.core.dictionary.domain.model.WordNotFoundException
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
@@ -33,7 +32,7 @@ internal class WordDetailViewModel @Inject constructor(
     initialState = WordDetailState.Loading
 ) {
     private var requestedWord: String? = null
-    private var loadedEntries: List<WordEntry> = emptyList()
+    private var loadedWord: Word? = null
     private var loadJob: Job? = null
     private var bookmarkJob: Job? = null
     private var playbackJob: Job? = null
@@ -61,15 +60,11 @@ internal class WordDetailViewModel @Inject constructor(
         setState { WordDetailState.Loading }
         loadJob = viewModelScope.launch {
             repository.search(word)
-                .onSuccess { entries ->
-                    if (entries.isEmpty()) {
-                        setState { WordDetailState.Error(notFoundMessage(word)) }
-                    } else {
-                        loadedEntries = entries
-                        val content = entries.toContent()
-                        setState { content }
-                        observeSavedWord(content.word)
-                    }
+                .onSuccess { found ->
+                    loadedWord = found
+                    val content = found.toContent()
+                    setState { content }
+                    observeSavedWord(content.word)
                 }
                 .onFailure { error ->
                     val message = if (error is WordNotFoundException) {
@@ -116,7 +111,7 @@ internal class WordDetailViewModel @Inject constructor(
                 savedWordRepository.remove(content.word)
                     .onSuccess { reminderScheduler.cancel(content.word) }
             } else {
-                savedWordRepository.save(content.toSavedWord())
+                loadedWord?.let { savedWordRepository.save(it) }
             }
         }
     }
@@ -150,21 +145,10 @@ internal class WordDetailViewModel @Inject constructor(
         sendEffect { WordDetailEffect.NavigateBack }
     }
 
-    private fun WordDetailState.Content.toSavedWord(): SavedWord {
-        val meaning = meanings.firstOrNull()
-        return SavedWord(
-            text = word,
-            partOfSpeech = meaning?.partOfSpeech.orEmpty(),
-            definition = meaning?.definition.orEmpty(),
-            example = meaning?.definitionExample,
-            entries = loadedEntries,
-        )
-    }
-
-    private fun List<WordEntry>.toContent() = WordDetailState.Content(
-        word = first().word,
-        phonetic = firstNotNullOfOrNull { it.phonetic },
-        meanings = flatMap { it.meanings }.mapNotNull { it.toUi() },
+    private fun Word.toContent() = WordDetailState.Content(
+        word = text,
+        phonetic = phonetic,
+        meanings = meanings.mapNotNull { it.toUi() },
     )
 
     private fun Meaning.toUi(): MeaningUi? {
@@ -175,7 +159,6 @@ internal class WordDetailViewModel @Inject constructor(
             examples = definitions
                 .mapNotNull { it.example?.takeIf(String::isNotBlank) }
                 .distinct(),
-            definitionExample = definition.example?.takeIf(String::isNotBlank),
         )
     }
 }

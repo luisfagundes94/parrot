@@ -1,6 +1,6 @@
 package com.luisfagundes.core.dictionary.domain.repository
 
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import kotlinx.coroutines.flow.Flow
 
 interface DictionaryRepository {
@@ -8,6 +8,6 @@ interface DictionaryRepository {
      * Looks up [word] in the dictionary. Fails with
      * [com.luisfagundes.core.dictionary.domain.model.WordNotFoundException] when it has no entries.
      */
-    suspend fun search(word: String): Result<List<WordEntry>>
-    fun getRecentlyLookedUpWords(): Flow<List<WordEntry>>
+    suspend fun search(word: String): Result<Word>
+    fun getRecentlyLookedUpWords(): Flow<List<Word>>
 }

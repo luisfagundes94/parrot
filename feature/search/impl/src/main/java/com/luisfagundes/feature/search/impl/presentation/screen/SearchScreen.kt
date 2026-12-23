@@ -20,7 +20,7 @@ import com.luisfagundes.core.common.presentation.arch.compose.CollectUiEffects
 import com.luisfagundes.core.designsystem.ui.components.ParrotButton
 import com.luisfagundes.core.designsystem.ui.theme.ParrotTheme
 import com.luisfagundes.core.designsystem.ui.theme.spacing
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 import com.luisfagundes.feature.search.impl.R
 import com.luisfagundes.feature.search.impl.presentation.components.RecentlyLookedUpWords
 import com.luisfagundes.feature.search.impl.presentation.components.WordSearchBar
@@ -99,7 +99,7 @@ private fun SearchErrorContent(
 @Composable
 private fun SearchContent(
     suggestions: List<String>,
-    recentlyLookedUpWords: List<WordEntry>,
+    recentlyLookedUpWords: List<Word>,
     sendEvent: (SearchEvent) -> Unit,
     modifier: Modifier
 ) {

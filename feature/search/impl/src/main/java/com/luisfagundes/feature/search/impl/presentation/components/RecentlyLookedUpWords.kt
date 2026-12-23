@@ -32,11 +32,11 @@ import com.luisfagundes.core.designsystem.ui.theme.spacing
 import com.luisfagundes.feature.search.impl.R
 import com.luisfagundes.core.dictionary.domain.model.Definition
 import com.luisfagundes.core.dictionary.domain.model.Meaning
-import com.luisfagundes.core.dictionary.domain.model.WordEntry
+import com.luisfagundes.core.dictionary.domain.model.Word
 
 @Composable
 internal fun RecentlyLookedUpWords(
-    words: List<WordEntry>,
+    words: List<Word>,
     onWordClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -53,10 +53,10 @@ internal fun RecentlyLookedUpWords(
         LazyColumn {
             itemsIndexed(words) { index, word ->
                 WordCard(
-                    wordEntry = word,
+                    entry = word,
                     shape = cardShape(index = index, lastIndex = words.lastIndex),
                     showDivider = index != words.lastIndex,
-                    onClick = { onWordClick(word.word) },
+                    onClick = { onWordClick(word.text) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -79,14 +79,14 @@ private fun cardShape(index: Int, lastIndex: Int): Shape {
 
 @Composable
 private fun WordCard(
-    wordEntry: WordEntry,
+    entry: Word,
     shape: Shape,
     showDivider: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val word = wordEntry.word
-    val meaning = wordEntry.meanings.firstOrNull()
+    val word = entry.text
+    val meaning = entry.meanings.firstOrNull()
     val partOfSpeech = meaning?.partOfSpeech.orEmpty()
     val definition = meaning?.definitions?.firstOrNull()
     val definitionText = definition?.text.orEmpty()
@@ -168,9 +168,9 @@ private fun RecentlyLookedUpWordsPreview() {
         )
     )
     val words = listOf(
-        WordEntry("serendipity", null, null, serendipityMeanings),
-        WordEntry("resilient", null, null, resilientMeanings),
-        WordEntry("ephemeral", null, null, ephemeralMeanings),
+        Word("serendipity", meanings = serendipityMeanings),
+        Word("resilient", meanings = resilientMeanings),
+        Word("ephemeral", meanings = ephemeralMeanings),
     )
     ParrotTheme {
         Surface {
