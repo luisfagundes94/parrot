@@ -16,6 +16,7 @@ internal data class SavedWordEntity(
     val savedAtMillis: Long,
     val reminderIntervalDays: Long? = null,
     val reminderMinuteOfDay: Int? = null,
+    val example: String? = null,
 )
 
 internal fun SavedWordEntity.toDomain() = SavedWord(
@@ -23,6 +24,7 @@ internal fun SavedWordEntity.toDomain() = SavedWord(
     partOfSpeech = partOfSpeech,
     definition = definition,
     reminder = toReminder(),
+    example = example,
 )
 
 private const val MINUTES_PER_HOUR = 60

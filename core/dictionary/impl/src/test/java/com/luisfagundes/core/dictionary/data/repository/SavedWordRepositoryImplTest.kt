@@ -37,6 +37,15 @@ internal class SavedWordRepositoryImplTest {
     }
 
     @Test
+    fun `save keeps the example sentence`() = runTest {
+        // When
+        repository.save(SavedWord("word", "noun", "x", example = "A word."))
+
+        // Then
+        assertEquals("A word.", repository.getSavedWord("word").getOrThrow()?.example)
+    }
+
+    @Test
     fun `observeSavedWords lists the most recently saved word first`() = runTest {
         repository.save(SavedWord("first", "noun", "One."))
         now = 2L

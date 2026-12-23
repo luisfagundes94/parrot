@@ -4,11 +4,14 @@ import android.content.Context
 import androidx.room.Room
 import com.luisfagundes.core.dictionary.data.local.DictionaryDao
 import com.luisfagundes.core.dictionary.data.local.DictionaryDatabase
+import com.luisfagundes.core.dictionary.data.local.ReviewDao
 import com.luisfagundes.core.dictionary.data.local.SavedWordDao
 import com.luisfagundes.core.dictionary.data.remote.DictionaryApi
 import com.luisfagundes.core.dictionary.data.repository.DictionaryRepositoryImpl
+import com.luisfagundes.core.dictionary.data.repository.ReviewRepositoryImpl
 import com.luisfagundes.core.dictionary.data.repository.SavedWordRepositoryImpl
 import com.luisfagundes.core.dictionary.domain.repository.DictionaryRepository
+import com.luisfagundes.core.dictionary.domain.repository.ReviewRepository
 import com.luisfagundes.core.dictionary.domain.repository.SavedWordRepository
 import dagger.Binds
 import dagger.Module
@@ -32,6 +35,9 @@ internal abstract class DictionaryDataBindsModule {
 
     @Binds
     abstract fun bindSavedWordRepository(impl: SavedWordRepositoryImpl): SavedWordRepository
+
+    @Binds
+    abstract fun bindReviewRepository(impl: ReviewRepositoryImpl): ReviewRepository
 }
 
 @Module
@@ -46,7 +52,11 @@ internal object DictionaryDataProvidesModule {
     @Singleton
     fun provideDictionaryDatabase(@ApplicationContext context: Context): DictionaryDatabase =
         Room.databaseBuilder(context, DictionaryDatabase::class.java, DictionaryDatabase.NAME)
-            .addMigrations(DictionaryDatabase.MIGRATION_1_2, DictionaryDatabase.MIGRATION_2_3)
+            .addMigrations(
+                DictionaryDatabase.MIGRATION_1_2,
+                DictionaryDatabase.MIGRATION_2_3,
+                DictionaryDatabase.MIGRATION_3_4,
+            )
             .build()
 
     @Provides
@@ -54,6 +64,9 @@ internal object DictionaryDataProvidesModule {
 
     @Provides
     fun provideSavedWordDao(database: DictionaryDatabase): SavedWordDao = database.savedWordDao()
+
+    @Provides
+    fun provideReviewDao(database: DictionaryDatabase): ReviewDao = database.reviewDao()
 
     @Provides
     @Singleton

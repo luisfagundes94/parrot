@@ -70,7 +70,12 @@ internal class WordDetailViewModelTest {
         assertEquals("/ˌser/", content.phonetic)
         assertEquals(
             listOf(
-                MeaningUi("noun", "First definition.", listOf("Example one.", "Example two.")),
+                MeaningUi(
+                    "noun",
+                    "First definition.",
+                    listOf("Example one.", "Example two."),
+                    definitionExample = "Example one.",
+                ),
                 MeaningUi("verb", "To do.", emptyList()),
             ),
             content.meanings,
@@ -176,7 +181,9 @@ internal class WordDetailViewModelTest {
 
         // Then
         assertEquals(
-            listOf(SavedWord("serendipity", "noun", "First definition.")),
+            listOf(
+                SavedWord("serendipity", "noun", "First definition.", example = "Example one.")
+            ),
             savedWordRepository.words.value
         )
 

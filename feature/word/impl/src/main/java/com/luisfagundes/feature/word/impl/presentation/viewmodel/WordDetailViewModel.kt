@@ -158,6 +158,7 @@ internal class WordDetailViewModel @Inject constructor(
             text = word,
             partOfSpeech = meaning?.partOfSpeech.orEmpty(),
             definition = meaning?.definition.orEmpty(),
+            example = meaning?.definitionExample,
         )
     }
 
@@ -175,6 +176,7 @@ internal class WordDetailViewModel @Inject constructor(
             examples = definitions
                 .mapNotNull { it.example?.takeIf(String::isNotBlank) }
                 .distinct(),
+            definitionExample = definition.example?.takeIf(String::isNotBlank),
         )
     }
 }

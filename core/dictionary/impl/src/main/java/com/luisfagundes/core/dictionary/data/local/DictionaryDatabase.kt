@@ -6,16 +6,35 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [CachedWordEntity::class, SavedWordEntity::class],
-    version = 3,
+    entities = [CachedWordEntity::class, SavedWordEntity::class, WordReviewEntity::class],
+    version = 4,
     exportSchema = false,
 )
 internal abstract class DictionaryDatabase : RoomDatabase() {
     abstract fun dictionaryDao(): DictionaryDao
     abstract fun savedWordDao(): SavedWordDao
+    abstract fun reviewDao(): ReviewDao
 
     companion object {
         const val NAME = "dictionary.db"
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `saved_words` ADD COLUMN `example` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `word_reviews` (" +
+                        "`word` TEXT NOT NULL, " +
+                        "`stability` REAL NOT NULL, " +
+                        "`difficulty` REAL NOT NULL, " +
+                        "`dueAtMillis` INTEGER NOT NULL, " +
+                        "`lastReviewedAtMillis` INTEGER NOT NULL, " +
+                        "`consecutiveCorrect` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`word`), " +
+                        "FOREIGN KEY(`word`) REFERENCES `saved_words`(`word`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+            }
+        }
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
