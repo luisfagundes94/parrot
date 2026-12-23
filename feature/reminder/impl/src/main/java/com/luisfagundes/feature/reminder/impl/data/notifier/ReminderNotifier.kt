@@ -51,7 +51,7 @@ internal class ReminderNotifier @Inject constructor(
             .build()
 
         return try {
-            manager.notify(word.hashCode(), notification)
+            manager.notify(word.text.hashCode(), notification)
             true
         } catch (_: SecurityException) {
             false
