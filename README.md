@@ -18,7 +18,7 @@ screens.
   it works without a network connection. New words are fetched from
   the [Free Dictionary API](https://dictionaryapi.dev/).
 
-Saved lists the words bookmarked from the word detail screen, with swipe-to-delete. Review is present in the bottom navigation, but its screen is still a placeholder.
+Saved lists the words bookmarked from the word detail screen, with swipe-to-delete. Review practices them in short sessions, scheduled with spaced repetition (FSRS).
 
 ## Tech stack
 
@@ -49,7 +49,7 @@ parrot/
     ├── search/{api,impl}     Search screen, autocomplete, recently looked-up words
     ├── word/{api,impl}       Word detail screen and text-to-speech
     ├── saved/{api,impl}      Saved words list with swipe-to-delete
-    └── review/{api,impl}     Review (placeholder screen)
+    └── review/{api,impl}     Review sessions with spaced repetition
 ```
 
 Each feature is split into an `api` module (navigation keys the rest of the app can reference) and

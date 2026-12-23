@@ -1,4 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="review_title">Review</string>
+    <string name="review_load_error">Couldn\'t load your words</string>
+    <string name="review_save_error">Couldn\'t save your answer. Try again.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="nothing_to_review">Nothing to review yet</string>
+    <string name="nothing_to_review_hint">Save words and they will show up here when it\'s time to practice them.</string>
+    <string name="search_a_word">Search a word</string>
+    <string name="new_and_review_count">New: %1$d · Review: %2$d</string>
+    <string name="start_review">Start review</string>
+    <string name="all_done">All done</string>
+
+    <string name="close_review">Close review</string>
+    <string name="session_progress">%1$d of %2$d words done</string>
+    <string name="show_meaning">Show meaning</string>
+    <string name="forgot">Forgot</string>
+    <string name="got_it">Got it</string>
+    <string name="type_the_word">Type the word</string>
+    <string name="hint">Hint</string>
+    <string name="hint_text">Starts with \"%1$s\" · %2$d characters</string>
+    <string name="check">Check</string>
+    <string name="show_answer">Show answer</string>
+    <string name="correct">Correct</string>
+    <string name="not_quite">Not quite</string>
+    <string name="continue_label">Continue</string>
+    <string name="i_was_right">I was right</string>
+    <string name="play_pronunciation">Play pronunciation</string>
+
+    <string name="session_complete">Session complete</string>
+    <string name="keep_practicing">Keep practicing</string>
+    <string name="done">Done</string>
+
+    <plurals name="words_to_review">
+        <item quantity="one">%d word to review</item>
+        <item quantity="other">%d words to review</item>
+    </plurals>
+    <plurals name="next_review_in_days">
+        <item quantity="one">Your next word is due in %d day.</item>
+        <item quantity="other">Your next word is due in %d days.</item>
+    </plurals>
+    <plurals name="remembered_of_reviewed">
+        <item quantity="one">You remembered %1$d of %2$d word.</item>
+        <item quantity="other">You remembered %1$d of %2$d words.</item>
+    </plurals>
 </resources>
