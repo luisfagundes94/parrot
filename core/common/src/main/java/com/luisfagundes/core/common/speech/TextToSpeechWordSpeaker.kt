@@ -1,10 +1,9 @@
-package com.luisfagundes.feature.word.impl.data.speech
+package com.luisfagundes.core.common.speech
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.luisfagundes.core.common.tools.safeRunCatching
-import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
 import java.util.UUID

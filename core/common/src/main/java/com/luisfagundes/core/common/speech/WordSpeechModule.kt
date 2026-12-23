@@ -1,7 +1,5 @@
-package com.luisfagundes.feature.word.impl.di
+package com.luisfagundes.core.common.speech
 
-import com.luisfagundes.feature.word.impl.data.speech.TextToSpeechWordSpeaker
-import com.luisfagundes.feature.word.impl.domain.speech.WordSpeaker
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
