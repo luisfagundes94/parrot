@@ -8,7 +8,7 @@ class ResourceProviderImpl @Inject constructor(
     private val context: Context
 ) : ResourceProvider {
     override fun getString(resId: Int, vararg params: String): String {
-        return context.resources.getString(resId, params)
+        return context.resources.getString(resId, *params)
     }
 
     override fun getColor(colorId: Int): Int {
