@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_back">Voltar</string>
+    <string name="something_went_wrong">Algo deu errado, tente novamente mais tarde</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="word_reminder_settings">Lembrete</string>
+    <string name="how_often">COM QUE FREQUÊNCIA</string>
+    <string name="time">Horário</string>
+    <string name="next_reminder">Próximo lembrete</string>
+    <string name="next_reminder_daily_description">Todos os dias. Ideal enquanto você ainda está aprendendo a palavra.</string>
+    <string name="next_reminder_weekly_description">Toda semana. Bom para palavras com as quais você está se acostumando.</string>
+    <string name="next_reminder_monthly_description">A cada 30 dias. Bom para não esquecer uma palavra que você já conhece.</string>
+    <string name="next_reminder_date">%1$s às %2$s</string>
+    <string name="set_reminder">Salvar lembrete</string>
+    <string name="save_reminder">Salvar lembrete</string>
+    <string name="select_time">Selecionar horário</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">ok</string>
+    <string name="word_reminders">Lembretes de palavras</string>
+    <string name="notification_permission_title">As notificações estão desativadas</string>
+    <string name="notification_permission_message">Permita as notificações nas configurações do app para receber seus lembretes de palavras.</string>
+    <string name="open_settings">Abrir configurações</string>
+    <string name="i_learned_it">Já aprendi</string>
+    <string name="reminder_set_message">Lembrete definido: %1$s às %2$s</string>
+    <string name="reminder_turned_off_message">Lembrete desativado</string>
+    <string name="turn_off_reminder">Desativar lembrete</string>
+    <string name="change_definition">Escolher outro significado</string>
+    <string name="choose_definition">Escolha um significado</string>
+    <string name="reminders_title">Lembretes</string>
+    <plurals name="reminders_count">
+        <item quantity="one">%1$d lembrete</item>
+        <item quantity="other">%1$d lembretes</item>
+    </plurals>
+    <string name="no_reminders">Nenhum lembrete ainda</string>
+    <string name="no_reminders_hint">Defina um lembrete em uma palavra para encontrá-lo aqui.</string>
+    <string name="delete_reminder">Excluir lembrete de %1$s</string>
+    <string name="could_not_delete_reminder">Não foi possível excluir o lembrete de \"%1$s\"</string>
+    <string name="delete_all_reminders">Excluir todos os lembretes</string>
+    <string name="delete_all_reminders_title">Excluir todos os lembretes?</string>
+    <string name="delete_all_reminders_message">Suas palavras salvas serão mantidas.</string>
+    <string name="delete_all">Excluir tudo</string>
+    <string name="could_not_delete_all_reminders">Não foi possível excluir seus lembretes</string>
+</resources>

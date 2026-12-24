@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Buscar</string>
+    <string name="search_a_word">Buscar uma palavra</string>
+    <string name="back">voltar</string>
+    <string name="something_went_wrong">Algo deu errado, tente novamente mais tarde</string>
+    <string name="recently_looked_up">BUSCAS RECENTES</string>
+    <string name="navigate_to_word_details">ver detalhes da palavra</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="privacy_policy">Política de Privacidade</string>
+    <string name="privacy_policy_unavailable">Nenhum app disponível para abrir a política de privacidade</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="go_back">Voltar</string>
+    <string name="something_went_wrong">Algo deu errado, tente novamente mais tarde</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="no_definition_found">Nenhuma definição encontrada para \"%1$s\"</string>
+    <string name="no_meanings">Nenhum significado disponível para esta palavra</string>
+    <string name="meaning">SIGNIFICADO</string>
+    <string name="in_sentences">EM FRASES</string>
+    <string name="set_a_reminder">Definir lembrete</string>
+    <string name="play_pronunciation">Ouvir pronúncia</string>
+    <string name="stop_pronunciation">Parar pronúncia</string>
+    <string name="bookmark_word">Salvar palavra</string>
+    <string name="remove_bookmark">Remover dos salvos</string>
+    <string name="active_reminder">Lembrete: %1$s às %2$s</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Revisão</string>
+    <string name="review_load_error">Não foi possível carregar suas palavras</string>
+    <string name="review_save_error">Não foi possível salvar sua resposta. Tente novamente.</string>
+    <string name="try_again">Tentar novamente</string>
+
+    <string name="nothing_to_review">Nada para revisar ainda</string>
+    <string name="nothing_to_review_hint">Salve palavras e elas aparecerão aqui quando for hora de praticá-las.</string>
+    <string name="search_a_word">Buscar uma palavra</string>
+    <string name="new_and_review_count">Novas: %1$d · Revisão: %2$d</string>
+    <string name="start_review">Começar revisão</string>
+    <string name="all_done">Tudo em dia</string>
+
+    <string name="close_review">Fechar revisão</string>
+    <string name="session_progress">%1$d de %2$d palavras concluídas</string>
+    <string name="show_meaning">Mostrar significado</string>
+    <string name="forgot">Esqueci</string>
+    <string name="got_it">Lembrei</string>
+    <string name="type_the_word">Digite a palavra</string>
+    <string name="hint">Dica</string>
+    <string name="hint_text">Começa com \"%1$s\" · %2$d caracteres</string>
+    <string name="check">Verificar</string>
+    <string name="show_answer">Mostrar resposta</string>
+    <string name="correct">Correto</string>
+    <string name="not_quite">Não foi dessa vez</string>
+    <string name="continue_label">Continuar</string>
+    <string name="i_was_right">Eu acertei</string>
+    <string name="play_pronunciation">Ouvir pronúncia</string>
+
+    <string name="session_complete">Sessão concluída</string>
+    <string name="keep_practicing">Continuar praticando</string>
+    <string name="done">Concluir</string>
+
+    <plurals name="words_to_review">
+        <item quantity="one">%d palavra para revisar</item>
+        <item quantity="other">%d palavras para revisar</item>
+    </plurals>
+    <plurals name="next_review_in_days">
+        <item quantity="one">Sua próxima palavra estará disponível em %d dia.</item>
+        <item quantity="other">Sua próxima palavra estará disponível em %d dias.</item>
+    </plurals>
+    <plurals name="remembered_of_reviewed">
+        <item quantity="one">Você lembrou %1$d de %2$d palavra.</item>
+        <item quantity="other">Você lembrou %1$d de %2$d palavras.</item>
+    </plurals>
+</resources>

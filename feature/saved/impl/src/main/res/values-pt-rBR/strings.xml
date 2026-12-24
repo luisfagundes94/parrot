@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saved_title">Salvas</string>
+    <string name="no_saved_words">Nenhuma palavra salva ainda</string>
+    <string name="no_saved_words_hint">Salve uma palavra para encontrá-la aqui depois.</string>
+    <string name="delete_word">Excluir palavra</string>
+    <string name="could_not_delete_word">Não foi possível excluir \"%1$s\"</string>
+    <string name="delete_all_words">Excluir todas as palavras</string>
+    <string name="delete_all_words_title">Excluir todas as palavras salvas?</string>
+    <string name="delete_all_words_message">Essa ação não pode ser desfeita.</string>
+    <string name="delete_all">Excluir tudo</string>
+    <string name="cancel">Cancelar</string>
+    <string name="could_not_delete_all_words">Não foi possível excluir suas palavras salvas</string>
+    <string name="something_went_wrong">Algo deu errado, tente novamente mais tarde</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="words">%1$d palavras</string>
+</resources>
